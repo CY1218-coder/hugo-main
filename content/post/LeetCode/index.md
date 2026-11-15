@@ -6,7 +6,7 @@ categories = ["算法"]
 tags = []
 +++
 
-# 二分
+## 二分
 
 ### [33] 搜索旋转排序数组
 ```Java
@@ -68,6 +68,72 @@ class Solution {
                 L = mid + 1;
         }
         return (target == nums[R]) ? R : -1;
+    }
+}
+```
+
+### [34] 在排序数组中查找元素的第一个和最后一个位置
+```Java
+/*
+ * 给你一个按照非递减顺序排列的整数数组 nums，和一个目标值 target。请你找出给定目标值在数组中的开始位置和结束位置。
+ * 如果数组中不存在目标值 target，返回 [-1, -1]。
+ * 你必须设计并实现时间复杂度为 O(log n) 的算法解决此问题。
+ * 
+ * 示例 1：
+ * 输入：nums = [5,7,7,8,8,10], target = 8
+ * 输出：[3,4]
+ * 
+ * 示例 2：
+ * 输入：nums = [5,7,7,8,8,10], target = 6
+ * 输出：[-1,-1]
+ * 
+ * 示例 3：
+ * 输入：nums = [], target = 0
+ * 输出：[-1,-1]
+ * 
+ * 提示：
+ * 0 <= nums.length <= 10^5
+ * -10^9 <= nums[i] <= 10^9
+ * nums 是一个非递减数组
+ * -10^9 <= target <= 10^9
+ */
+
+class Solution {
+    public int[] searchRange(int[] nums, int target) {
+        int[] ans = new int[2];
+        ans[0] = -1;
+        ans[1] = -1;
+        // 特判：数组中无元素
+        if (nums.length == 0) {
+            return ans;
+        }
+        // 二分左端点
+        int L = 0;
+        int R = nums.length - 1;
+        while (L < R) {
+            int mid = L + R >> 1;
+            if (nums[mid] >= target)
+                R = mid;
+            else
+                L = mid + 1;
+        }
+        // 特判：数组中不存在目标值
+        if (nums[L] != target) {
+            return ans;
+        }
+        ans[0] = L;
+        // 二分右端点
+        L = 0;
+        R = nums.length - 1;
+        while (L < R) {
+            int mid = L + R + 1 >> 1;
+            if (nums[mid] <= target)
+                L = mid;
+            else
+                R = mid - 1;
+        }
+        ans[1] = L;
+        return ans;
     }
 }
 ```
@@ -148,3 +214,75 @@ class Solution {
     }
 }
 ```
+
+
+## 字符串模拟
+
+### [43] 字符串相乘
+```Java
+/*
+ * 给定两个以字符串形式表示的非负整数 num1 和 num2，返回 num1 和 num2 的乘积，它们的乘积也表示为字符串形式。
+ * 注意：不能使用任何内置的 BigInteger 库或直接将输入转换为整数。
+ *  
+ * 示例 1: 
+ * 输入: num1 = "2", num2 = "3"
+ * 输出: "6"
+ * 
+ * 示例 2:
+ * 输入: num1 = "123", num2 = "456"
+ * 输出: "56088"
+
+ * 提示：
+ * 1 <= num1.length, num2.length <= 200
+ * num1 和 num2 只能由数字组成。
+ * num1 和 num2 都不包含任何前导零，除了数字0本身。
+ */
+
+class Solution {
+    public String multiply(String num1, String num2) {
+        int n = num1.length();
+        int m = num2.length();
+        int[] A = new int[n];
+        int[] B = new int[m];
+        // string ---> 数组
+        for (int i = 0; i < n; i++) {
+            A[i] = num1.charAt(n - 1 - i) - '0';
+        }
+        for (int i = 0; i < m; i++) {
+            B[i] = num2.charAt(m - 1 - i) - '0';
+        }
+        // 计算
+        int[] C = new int[n + m];
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++) {
+                C[i + j] += A[i] * B[j];
+            }
+        }
+        // 进位
+        for (int i = 0, t = 0; i < n + m; i++) {
+            t += C[i];
+            C[i] = t % 10;
+            t /= 10;
+        }
+        String ans = "";
+        int k = n + m - 1;
+        // 去除前导0
+        while (k >= 0 && C[k] == 0) {
+            k--;
+        }
+        // 数组 ---> string
+        while (k >= 0) {
+            // int 强转为 char
+            ans += (char) (C[k] + '0');
+            k--;
+        }
+        // 特判：结果为0
+        if (ans == "") {
+            return "0";
+        }
+        return ans;
+    }
+}
+```
+
+
