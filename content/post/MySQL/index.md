@@ -2,7 +2,7 @@
 title = 'MySQL'
 date = 2026-11-14T21:32:35+08:00
 draft = false
-categories = ["MySQL"]
+categories = ["MySQL核心知识"]
 tags = []
 +++
 
@@ -173,6 +173,75 @@ InnoDB 是在 MySQL 5.5 之后成为默认的 MySQL 存储引擎，B+Tree 索引
 　　覆盖索引
 ![](20261115007.png)<br>
 
+#### 按物理存储分类
+从物理存储的角度来看，索引分为聚簇索引（主键索引）、二级索引（辅助索引）。
+ - 聚簇索引的 B+Tree 的叶子节点存放的是实际数据，所有完整的用户记录都存放在主键索引的 B+Tree 的叶子节点里；<br>
+ - 二级索引的 B+Tree 的叶子节点存放的是主键值，而不是实际数据。<br>
+ - 如果查询的数据不在二级索引里，就会先检索二级索引，找到对应的叶子节点，获取到主键值后，然后再检索主键索引，就能查询到数据了，这个过程就是回表。<br>
+ - 如果查询的数据能在二级索引里查询的到，那么就不需要回表，这个过程就是覆盖索引。<br>
+
+#### 按字段特性分类
+从字段特性的角度来看，索引分为主键索引、唯一索引、普通索引、前缀索引。<br>
+ - 主键索引：<br>
+　　主键索引就是建立在主键字段上的索引，通常在创建表的时候一起创建，一张表最多只有一个主键索引，索引列的值不允许有空值。<br>
+　　在创建表时，创建主键索引的方式如下：
+```sql
+            create table table_name(
+                ...
+                primary key (index_col_1) using btree
+            );
+```
+ - 唯一索引<br>
+　　唯一索引建立在 unique 字段上的索引，一张表可以有多个唯一索引，索引列的值必须唯一，但是允许有空值。<br>
+　　在创建表时，创建唯一索引的方式如下：<br>
+```sql
+            create table table_name(
+                ...
+                unique key (index_col_1, index_col_2, ...)
+            );
+```
+　　　　　建表后，如果要创建唯一索引，可以使用下面这条命令：
+```sql
+            create unique index index_name
+            on table_name(index_col_1, index_col_2, ...);
+```
+ - 普通索引<br>
+　　普通索引就是建立在普通字段上的索引，既不要求字段为主键，也不要求字段为 unique <br>
+　　在创建表时，创建普通索引的方式如下：<br>
+```sql
+            create table table_name(
+                ...
+                index(index_col_1, index_col_2, ...)
+            );
+```
+　　　　　建表后，如果要创建普通索引，可以使用下面这条命令：<br>
+```sql
+            create index index_name
+            on table_name(index_col_1, index_col_2, ...);
+```
+ - 前缀索引<br>
+　　前缀索引是指对字符类型字段的前几个字符建立的索引，而不是在整个字段上建立的索引<br>
+　　前缀索引可以建立在字段类型为 char、varchar、binary、varbinary 的列上。<br>
+　　使用前缀索引的目的是为了减少索引占用的存储空间，提升查询效率。<br>
+　　在创建表时，创建前缀索引的方式如下：<br>
+```sql
+            create table table_name(
+                ...
+                index(column_name(length))
+            );
+```
+　　　　　建表后，如果要创建前缀索引，可以使用下面这条命令：<br>
+```sql
+            create index index_name
+            on table_name(column_name(length));
+```
+
+#### 按字段个数分类
+从字段个数的角度来看，索引分为单列索引、联合索引。<br>
+ - 单列索引：一个索引只包含单个列，比如主键索引。<br>
+ - 联合索引：一个索引包含了多个列。<br>
+在业务场景中，如果存在多个查询条件，考虑针对于查询字段建立索引时，建议建立联合索引，而非单列索引。<br>
+![](20261116001.png)
 
 ### 为什么 MySQL InnoDB 选择 B+tree 作为索引的数据结构？
 #### B+树和二叉树对比
