@@ -285,4 +285,268 @@ class Solution {
 }
 ```
 
+## 链表
 
+### [206] 反转链表
+```Java
+/*
+ * 给你单链表的头节点 head ，请你反转链表，并返回反转后的链表。
+ * 
+ * 示例 1：
+ * 输入：head = [1,2,3,4,5]
+ * 输出：[5,4,3,2,1]
+ * 
+ * 示例 2：
+ * 输入：head = [1,2]
+ * 输出：[2,1]
+ * 
+ * 示例 3：
+ * 输入：head = []
+ * 输出：[]
+ * 
+ * 提示：
+ * 链表中节点的数目范围是 [0, 5000]
+ * -5000 
+ * 
+ * 进阶：链表可以选用迭代或递归方式完成反转。你能否用两种方法解决这道题？
+ */
+
+// 迭代
+class SolutionDD {
+    public ListNode reverseList(ListNode head) {
+        // 如果链表为空，或只有一个节点，无需反转
+        if (head == null || head.next == null)
+            return head;
+        // 定义当前节点指针 cur，初始指向头节点
+        ListNode cur = head;
+        // 定义前驱节点指针 pre，初始为 null（因为反转后，原头节点将变成尾节点，指向 null）
+        ListNode pre = null;
+        // 遍历整个链表
+        while (cur != null) {
+            // 暂存当前节点的下一个节点（防止反转后找不到后续链表）
+            ListNode next = cur.next;
+            // 将当前节点的 next 指针指向前驱节点 pre
+            cur.next = pre;
+            // pre 移动到当前节点位置
+            pre = cur;
+            // cur 移动到原本的下一个节点位置
+            cur = next;
+        }
+        // 循环结束时 : cur 为 null , pre 刚好指向反转后链表的新的头节点
+        return pre;
+    }
+}
+
+// 递归
+class SolutionDG {
+    public ListNode reverseList(ListNode head) {
+        // 终止条件：如果链表为空，或者只有一个节点，无需反转
+        if (head == null || head.next == null)
+            return head;
+        // 反转当前节点后面的子链表
+        // tail 是子链表反转后的新头节点（也就是原链表的最后一个节点）
+        ListNode tail = reverseList(head.next);
+        // 让当前节点的下一个节点指回当前节点，实现局部反转
+        head.next.next = head;
+        // 当前节点此时变成了反转后子链表的尾节点，其 next 必须置为 null
+        head.next = null;
+        // 返回反转后链表的头节点（始终是 tail）
+        return tail;
+    }
+}
+
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode() {
+    }
+
+    ListNode(int val) {
+        this.val = val;
+    }
+
+    ListNode(int val, ListNode next) {
+        this.val = val;
+        this.next = next;
+    }
+}
+```
+
+### [92] 反转链表 II
+```Java
+/*
+ * 给你单链表的头指针 head 和两个整数 left 和 right ，其中 left  。
+ * 请你反转从位置 left 到位置 right 的链表节点，返回反转后的链表 。
+ * 
+ * 示例 1：
+ * 输入：head = [1,2,3,4,5], left = 2, right = 4
+ * 输出：[1,4,3,2,5]
+ * 
+ * 示例 2：
+ * 输入：head = [5], left = 1, right = 1
+ * 输出：[5]
+ * 
+ * 提示：
+ * 链表中节点数目为 n
+ * 1 
+ * -500 
+ * 1 
+ * 
+ * 进阶： 你可以使用一趟扫描完成反转吗？
+ * 
+ */
+
+class Solution {
+    public ListNode reverseBetween(ListNode head, int left, int right) {
+        ListNode dummy = new ListNode(-1, head);
+        ListNode a = dummy;
+        // 翻转 [left,right]
+        for (int i = 0; i < left - 1; i++) {
+            a = a.next;
+        }
+        ListNode b = a.next;
+        ListNode c = b.next;
+        for (int i = 0; i < right - left; i++) {
+            ListNode t = c.next;
+            c.next = b;
+            b = c;
+            c = t;
+        }
+        // 先翻转 right 右侧
+        a.next.next = c;
+        // 再翻转 left 左侧
+        a.next = b;
+        return dummy.next;
+    }
+}
+
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode() {
+    }
+
+    ListNode(int val) {
+        this.val = val;
+    }
+
+    ListNode(int val, ListNode next) {
+        this.val = val;
+        this.next = next;
+    }
+}
+```
+
+### [83] 删除排序链表中的重复元素
+```Java
+/*
+ * 给定一个已排序的链表的头 head ， 删除所有重复的元素，使每个元素只出现一次 。返回 已排序的链表 。
+ * 
+ * 示例 1：
+ * 输入：head = [1,1,2]
+ * 输出：[1,2]
+ * 
+ * 示例 2：
+ * 输入：head = [1,1,2,3,3]
+ * 输出：[1,2,3]
+ * 
+ * 提示：
+ * 链表中节点数目在范围 [0, 300] 内
+ * -100 <= Node.val <= 100
+ * 题目数据保证链表已经按升序 排列
+ */
+
+class Solution {
+    public ListNode deleteDuplicates(ListNode head) {
+        // 链表中无元素或者只有一个元素 , 元素不可能重复
+        if (head == null || head.next == null)
+            return head;
+        // 链表中至少两个元素
+        ListNode ans = head;
+        while (head.next != null) {
+            if (head.val == head.next.val)
+                head.next = head.next.next;
+            else
+                head = head.next;
+        }
+        return ans;
+    }
+}
+
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode() {
+    }
+
+    ListNode(int val) {
+        this.val = val;
+    }
+
+    ListNode(int val, ListNode next) {
+        this.val = val;
+        this.next = next;
+    }
+}
+```
+
+### [82] 删除排序链表中的重复元素 II
+```Java
+/*
+ * 给定一个 已排序 的链表的头节点 head。
+ * 删除原始链表中所有 重复 数字的节点，只留下 不同 的数字。
+ * 返回 已排序 的链表。
+ * 
+ * 示例 1：
+ * 输入：head = [1,2,3,3,4,4,5]
+ * 输出：[1,2,5]
+ * 
+ * 示例 2：
+ * 输入：head = [1,1,1,2,3]
+ * 输出：[2,3]
+ * 
+ * 提示：
+ * 链表中节点数目在范围 [0, 300] 内
+ * -100 <= Node.val <= 100
+ * 题目数据保证链表已经按升序 排列
+ */
+
+class Solution {
+    public ListNode deleteDuplicates(ListNode head) {
+        ListNode dummy = new ListNode(-1, head);
+        ListNode p = dummy;
+        while (p.next != null) {
+            ListNode q = p.next;
+            while (q != null && p.next.val == q.val) {
+                q = q.next;
+            }
+            if (p.next.next == q) {
+                p = p.next;
+            } else {
+                p.next = q;
+            }
+        }
+        return dummy.next;
+    }
+}
+
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode() {
+    }
+
+    ListNode(int val) {
+        this.val = val;
+    }
+
+    ListNode(int val, ListNode next) {
+        this.val = val;
+        this.next = next;
+    }
+}
+```

@@ -1,8 +1,8 @@
 +++
-title = 'MySQL'
+title = 'MySQL核心知识'
 date = 2026-11-14T21:32:35+08:00
 draft = false
-categories = ["MySQL核心知识"]
+categories = ["MySQL"]
 tags = []
 +++
 
