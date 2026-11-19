@@ -1,10 +1,73 @@
 +++
-title = 'LeetCode'
+title = 'LeetCodeHot'
 date = 2026-11-14T10:10:00+08:00
 draft = false
 categories = ["算法"]
 tags = []
 +++
+
+
+## 排序
+
+### [912] 排序数组
+```Java
+/*
+ * 给你一个整数数组 nums，请你将该数组升序排列。
+ * 你必须在 不使用任何内置函数 的情况下解决问题，时间复杂度为 O(nlog(n))，并且空间复杂度尽可能小。
+ * 
+ * 示例 1：
+ * 输入：nums = [5,2,3,1]
+ * 输出：[1,2,3,5]
+ * 解释：数组排序后，某些数字的位置没有改变（例如，2 和 3），而其他数字的位置发生了改变（例如，1 和 5）。
+ * 
+ * 示例 2：
+ * 输入：nums = [5,1,1,2,0,0]
+ * 输出：[0,0,1,1,2,5]
+ * 解释：请注意，nums 的值不一定唯一。
+ * 
+ * 提示：
+ * 1 <= nums.length <= 5 * 10^4
+ * -5 * 10^4 <= nums[i] <= 5 * 10^4
+ */
+class Solution {
+    // 快排
+    void quickSort(int[] q, int l, int r) {
+        if (l >= r) {
+            return;
+        }
+        int i = l - 1;
+        int j = r + 1;
+        int x = q[l + r >> 1];
+        while (i < j) {
+            do {
+                i++;
+            } while (q[i] < x);
+            do {
+                j--;
+            } while (q[j] > x);
+            if (i < j) {
+                swap(q, i, j);
+            }
+        }
+        quickSort(q, l, j);
+        quickSort(q, j + 1, r);
+    }
+
+    // 交换数组中两个元素
+    void swap(int[] nums, int a, int b) {
+        int t = nums[a];
+        nums[a] = nums[b];
+        nums[b] = t;
+    }
+
+    public int[] sortArray(int[] nums) {
+        quickSort(nums, 0, nums.length - 1);
+        return nums;
+    }
+}
+```
+
+
 
 ## 二分
 
@@ -174,6 +237,102 @@ class Solution {
 }
 ```
 
+### [74] 搜索二维矩阵
+```Java
+/*
+ * 给你一个满足下述两条属性的 m x n 整数矩阵：
+ * 每行中的整数从左到右按非严格递增顺序排列。
+ * 每行的第一个整数大于前一行的最后一个整数。
+ * 给你一个整数 target ，如果 target 在矩阵中，返回 true ；否则，返回 false 。
+ * 你必须编写一个时间复杂度为 O(log(m * n)) 的解决方案。
+ * 
+ * 示例 1：
+ * 输入：matrix = [[1,3,5,7],[10,11,16,20],[23,30,34,60]], target = 3
+ * 输出：true
+ * 
+ * 示例 2：
+ * 输入：matrix = [[1,3,5,7],[10,11,16,20],[23,30,34,60]], target = 13
+ * 输出：false
+ * 
+ * 提示：
+ * m == matrix.length
+ * n == matrix[i].length
+ * 1 <= m, n <= 100
+ * -10^4 <= matrix[i][j], target <= 10^4
+ */
+class Solution {
+    public boolean searchMatrix(int[][] matrix, int target) {
+        // 把每一行向后铺开，想象成二分
+        // 注意：坐标转化 m行 n列
+        int m = matrix.length;
+        int n = matrix[0].length;
+        int L = 0;
+        int R = m * n - 1;
+        while (L < R) {
+            int mid = L + R >> 1;
+            if (matrix[mid / n][mid % n] >= target)
+                R = mid;
+            else
+                L = mid + 1;
+        }
+        return matrix[R / n][R % n] == target;
+    }
+}
+```
+
+
+### [240] 搜索二维矩阵 II
+```Java
+/*
+ * 编写一个高效的算法来搜索 m x n 矩阵 matrix 中的一个目标值 target 。该矩阵具有以下特性：
+ * 每行的元素从左到右升序排列。
+ * 每列的元素从上到下升序排列。
+ * 
+ * 示例 1：
+ * 输入：matrix =
+ * [[1,4,7,11,15],[2,5,8,12,19],[3,6,9,16,22],[10,13,14,17,24],[18,21,23,26,30]],
+ * target = 5
+ * 输出：true
+ * 
+ * 示例 2：
+ * 输入：matrix =
+ * [[1,4,7,11,15],[2,5,8,12,19],[3,6,9,16,22],[10,13,14,17,24],[18,21,23,26,30]],
+ * target = 20
+ * 输出：false
+ * 
+ * 提示：
+ * m == matrix.length
+ * n == matrix[i].length
+ * 1 <= n, m <= 300
+ * -10^9 <= matrix[i][j] <= 10^9
+ * 每行的所有元素从左到右升序排列
+ * 每列的所有元素从上到下升序排列
+ * -10^9 <= target <= 10^9
+ */
+class Solution {
+    public boolean searchMatrix(int[][] matrix, int target) {
+        // 从右上角开始出发，删矩阵
+        int m = matrix.length;
+        int n = matrix[0].length;
+        int i = 0, j = n - 1;
+        while (i >= 0 && i < m && j >= 0 && j < n) {
+            // 相等：找到
+            if (matrix[i][j] == target)
+                return true;
+            // 大于：当前列一定没有 ---> 左移
+            else if (matrix[i][j] > target)
+                j--;
+            // 小于：当前行一定没有 ---> 下移
+            else
+                i++;
+        }
+        return false;
+    }
+}
+```
+
+
+
 ### [704] 二分查找
 ```Java
 /*
@@ -214,6 +373,285 @@ class Solution {
     }
 }
 ```
+
+
+
+## 一维数组
+
+### [283] 移动零
+```Java
+/*
+ * 给定一个数组 nums，编写一个函数将所有 0 移动到数组的末尾，同时保持非零元素的相对顺序。
+ * 请注意 ，必须在不复制数组的情况下原地对数组进行操作。
+ * 
+ * 示例 1:
+ * 输入: nums = [0,1,0,3,12]
+ * 输出: [1,3,12,0,0]
+ * 
+ * 示例 2:
+ * 输入: nums = [0]
+ * 输出: [0]
+ * 
+ * 提示:
+ * 1 <= nums.length <= 10^4
+ * -2^31 <= nums[i] <= 2^31 - 1
+ * 进阶：你能尽量减少完成的操作次数吗？
+ */
+class Solution {
+    public void moveZeroes(int[] nums) {
+        int idx = 0;
+        int n = nums.length;
+        for (int i = 0; i < n; i++) {
+            if (nums[i] != 0) {
+                nums[idx] = nums[i];
+                idx++;
+            }
+        }
+        while (idx < n) {
+            nums[idx] = 0;
+            idx++;
+        }
+    }
+}
+```
+
+
+
+
+
+## 二维数组
+
+### [48] 旋转图像
+```Java
+/*
+ * 给定一个 n × n 的二维矩阵 matrix 表示一个图像。请你将图像顺时针旋转 90 度。
+ * 你必须在 原地 旋转图像，这意味着你需要直接修改输入的二维矩阵。请不要 使用另一个矩阵来旋转图像。
+ * 
+ * 示例 1：
+ * 输入：matrix = [[1,2,3],[4,5,6],[7,8,9]]
+ * 输出：[[7,4,1],[8,5,2],[9,6,3]]
+ * 
+ * 示例 2：
+ * 输入：matrix = [[5,1,9,11],[2,4,8,10],[13,3,6,7],[15,14,12,16]]
+ * 输出：[[15,13,2,5],[14,3,4,1],[12,6,8,9],[16,7,10,11]]
+ * 
+ * 提示：
+ * n == matrix.length == matrix[i].length
+ * 1 <= n <= 20
+ * -1000 <= matrix[i][j] <= 1000
+ */
+
+class Solution {
+    public void rotate(int[][] matrix) {
+        int n = matrix.length;
+        // 沿着对角线翻转
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                int tmp = matrix[i][j];
+                matrix[i][j] = matrix[j][i];
+                matrix[j][i] = tmp;
+            }
+        }
+        // 沿着中垂线翻转
+        for (int i = 0; i < n; i++) {
+            int L = 0;
+            int R = n - 1;
+            while (L < R) {
+                int tmp = matrix[i][L];
+                matrix[i][L] = matrix[i][R];
+                matrix[i][R] = tmp;
+                L++;
+                R--;
+            }
+        }
+    }
+}
+```
+
+### [54] 螺旋矩阵
+```Java
+/*
+ * 给你一个 m 行 n 列的矩阵 matrix ，请按照 顺时针螺旋顺序 ，返回矩阵中的所有元素。
+ * 
+ * 示例 1：
+ * 输入：matrix = [[1,2,3],[4,5,6],[7,8,9]]
+ * 输出：[1,2,3,6,9,8,7,4,5]
+ * 
+ * 示例 2：
+ * 输入：matrix = [[1,2,3,4],[5,6,7,8],[9,10,11,12]]
+ * 输出：[1,2,3,4,8,12,11,10,9,5,6,7]
+ * 
+ * 提示：
+ * m == matrix.length
+ * n == matrix[i].length
+ */
+import java.util.*;
+
+class Solution {
+    public static final int N = 15;
+    int[] dx = { 0, 1, 0, -1 };
+    int[] dy = { 1, 0, -1, 0 };
+
+    public List<Integer> spiralOrder(int[][] matrix) {
+        int n = matrix.length;
+        int m = matrix[0].length;
+        List<Integer> ans = new ArrayList<>();
+        boolean[][] flag = new boolean[N][N];
+        int x = 0;
+        int y = 0;
+        int d = 0;
+        for (int i = 0; i < n * m; i++) {
+            ans.add(matrix[x][y]);
+            flag[x][y] = true;
+            int xx = x + dx[d];
+            int yy = y + dy[d];
+            if (xx < 0 || xx >= n || yy < 0 || yy >= m || flag[xx][yy]) {
+                d = (d + 1) % 4;
+                xx = x + dx[d];
+                yy = y + dy[d];
+            }
+            x = xx;
+            y = yy;
+        }
+        return ans;
+    }
+}
+```
+
+
+## 搜索
+
+### [200] 岛屿数量
+```Java
+/*
+ * 给你一个由 '1'（陆地）和 '0'（水）组成的的二维网格，请你计算网格中岛屿的数量。
+ * 岛屿总是被水包围，并且每座岛屿只能由水平方向和/或竖直方向上相邻的陆地连接形成。
+ * 此外，你可以假设该网格的四条边均被水包围。
+ * 
+ * 示例 1：
+ * 输入：grid = [
+ * ['1','1','1','1','0'],
+ * ['1','1','0','1','0'],
+ * ['1','1','0','0','0'],
+ * ['0','0','0','0','0']
+ * ]
+ * 输出：1
+ * 
+ * 示例 2：
+ * 输入：grid = [
+ * ['1','1','0','0','0'],
+ * ['1','1','0','0','0'],
+ * ['0','0','1','0','0'],
+ * ['0','0','0','1','1']
+ * ]
+ * 输出：3
+ * 
+ * 提示：
+ * m == grid.length
+ * n == grid[i].length
+ * 1 <= m, n <= 300
+ * grid[i][j] 的值为 '0' 或 '1'
+ */
+class Solution {
+    // 四个方向
+    int dx[] = { -1, 0, 1, 0 };
+    int dy[] = { 0, -1, 0, 1 };
+    // 核心函数
+    public int numIslands(char[][] grid) {
+        int ans = 0;
+        for (int i = 0; i < grid.length; i++) {
+            for (int j = 0; j < grid[i].length; j++) {
+                // 遇到 '1' 进行dfs , 并更新答案
+                if (grid[i][j] == '1') {
+                    dfs(i, j, grid);
+                    ans++;
+                }
+            }
+        }
+        return ans;
+    }
+    // dfs
+    public void dfs(int x, int y, char[][] grid) {
+        // 更新地图
+        grid[x][y] = 0;
+        // 遍历四个方向
+        for (int i = 0; i < 4; i++) {
+            int a = x + dx[i];
+            int b = y + dy[i];
+            // 不能越界 并且 当前是'1' , 进行dfs
+            if (a >= 0 && a < grid.length && b >= 0 && b < grid[0].length && grid[a][b] == '1') {
+                dfs(a, b, grid);
+            }
+        }
+        return;
+    }
+}
+```
+
+### [695] 岛屿的最大面积
+```Java
+/*
+ * 给你一个大小为 m x n 的二进制矩阵 grid 。
+ * 岛屿 是由一些相邻的 1 (代表土地) 构成的组合，这里的「相邻」要求两个 1 必须在 水平或者竖直的四个方向上 相邻。
+ * 你可以假设 grid的四个边缘都被 0（代表水）包围着。
+ * 岛屿的面积是岛上值为 1 的单元格的数目。
+ * 计算并返回 grid 中最大的岛屿面积。如果没有岛屿，则返回面积为 0 。
+ * 
+ * 示例 1：
+ * 输入：grid =
+ * [[0,0,1,0,0,0,0,1,0,0,0,0,0],[0,0,0,0,0,0,0,1,1,1,0,0,0],[0,1,1,0,1,0,0,0,0,0,0,0,0],[0,1,0,0,1,1,0,0,1,0,1,0,0],[0,1,0,0,1,1,0,0,1,1,1,0,0],[0,0,0,0,0,0,0,0,0,0,1,0,0],[0,0,0,0,0,0,0,1,1,1,0,0,0],[0,0,0,0,0,0,0,1,1,0,0,0,0]]
+ * 输出：6
+ * 解释：答案不应该是 11 ，因为岛屿只能包含水平或垂直这四个方向上的 1 。
+ * 
+ * 示例 2：
+ * 输入：grid = [[0,0,0,0,0,0,0,0]]
+ * 输出：0
+ * 
+ * 提示：
+ * m == grid.length
+ * n == grid[i].length
+ * 1 <= m, n <= 50
+ * grid[i][j] 为 0 或 1
+ */
+class Solution {
+    int[] dx = { 0, 0, 1, -1 };
+    int[] dy = { 1, -1, 0, 0 };
+    int m = 0;
+    int n = 0;
+
+    public int maxAreaOfIsland(int[][] grid) {
+        m = grid.length;
+        n = grid[0].length;
+        int ans = 0;
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                if (grid[i][j] == 1) {
+                    int tmp = dfs(i, j, grid);
+                    ans = Math.max(ans, tmp);
+                }
+            }
+        }
+        return ans;
+    }
+
+    public int dfs(int x, int y, int[][] grid) {
+        int cnt = 1;
+        grid[x][y] = 0;
+        for (int i = 0; i < 4; i++) {
+            int xx = x + dx[i];
+            int yy = y + dy[i];
+            if (xx >= 0 && xx < m && yy >= 0 && yy < n) {
+                if (grid[xx][yy] == 1) {
+                    cnt += dfs(xx, yy, grid);
+                }
+            }
+        }
+        return cnt;
+    }
+}
+```
+
+
 
 
 ## 字符串模拟
@@ -547,6 +985,130 @@ class ListNode {
     ListNode(int val, ListNode next) {
         this.val = val;
         this.next = next;
+    }
+}
+```
+
+### [141] 环形链表
+```Java
+/*
+ * 给你一个链表的头节点 head ，判断链表中是否有环。
+ * 如果链表中有某个节点，可以通过连续跟踪 next 指针再次到达，则链表中存在环。
+ * 为了表示给定链表中的环，评测系统内部使用整数 pos来表示链表尾连接到链表中的位置（索引从 0 开始）。
+ * 注意：pos 不作为参数进行传递 。仅仅是为了标识链表的实际情况。
+ * 如果链表中存在环 ，则返回 true 。 否则，返回 false 。
+ * 
+ * 示例 1：
+ * 输入：head = [3,2,0,-4], pos = 1
+ * 输出：true
+ * 解释：链表中有一个环，其尾部连接到第二个节点。
+ * 
+ * 示例 2：
+ * 输入：head = [1,2], pos = 0
+ * 输出：true
+ * 解释：链表中有一个环，其尾部连接到第一个节点。
+ * 
+ * 示例 3：
+ * 输入：head = [1], pos = -1
+ * 输出：false
+ * 解释：链表中没有环。
+ * 
+ * 提示：
+ * 链表中节点的数目范围是 [0, 10^4]
+ * -10^5 <= Node.val <= 10^5
+ * pos 为 -1 或者链表中的一个 有效索引 。
+ * 
+ * 进阶：你能用 O(1)（即，常量）内存解决此问题吗？
+ */
+class Solution {
+    public boolean hasCycle(ListNode head) {
+        ListNode L = head, R = head;
+        // 常用循环条件：快指针和快指针的下一个节点都不为空
+        while (R != null && R.next != null) {
+            L = L.next; // 慢指针走一步
+            R = R.next.next; // 快指针走两步
+            // 相遇则有环
+            if (L == R)
+                return true;
+
+        }
+        // 快指针到达末尾，无环
+        return false;
+    }
+}
+
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode(int x) {
+        val = x;
+        next = null;
+    }
+}
+```
+
+### [142] 环形链表 II
+```Java
+/*
+ * 给定一个链表的头节点  head ，返回链表开始入环的第一个节点。 如果链表无环，则返回 null。
+ * 如果链表中有某个节点，可以通过连续跟踪 next 指针再次到达，则链表中存在环。 
+ * 为了表示给定链表中的环，评测系统内部使用整数 pos 来表示链表尾连接到链表中的位置（索引从 0 开始）。
+ * 如果 pos 是 -1，则在该链表中没有环。
+ * 注意：pos 不作为参数进行传递，仅仅是为了标识链表的实际情况。
+ * 不允许修改 链表。
+ * 
+ * 示例 1：
+ * 输入：head = [3,2,0,-4], pos = 1
+ * 输出：返回索引为 1 的链表节点
+ * 解释：链表中有一个环，其尾部连接到第二个节点。
+ * 
+ * 示例 2：
+ * 输入：head = [1,2], pos = 0
+ * 输出：返回索引为 0 的链表节点
+ * 解释：链表中有一个环，其尾部连接到第一个节点。
+ * 
+ * 示例 3：
+ * 输入：head = [1], pos = -1
+ * 输出：返回 null
+ * 解释：链表中没有环。
+ * 
+ * 提示：
+ * 链表中节点的数目范围在范围 [0, 10^4] 内
+ * -10^5 <= Node.val <= 10^5
+ * pos 的值为 -1 或者链表中的一个有效索引
+ * 
+ * 进阶：你是否可以使用 O(1) 空间解决此题？
+ */
+class Solution {
+    public ListNode detectCycle(ListNode head) {
+        ListNode L = head, R = head;
+        // 常用循环条件：快指针和快指针的下一个节点都不为空
+        while (R != null && R.next != null) {
+            L = L.next; // 慢指针走一步
+            R = R.next.next; // 快指针走两步
+            // 相遇则有环
+            if (L == R) {
+                L = head;
+                while (L != R) {
+                    L = L.next;
+                    R = R.next;
+                }
+                return L;
+            }
+        }
+        // 快指针到达末尾，无环
+        return null;
+    }
+}
+
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode(int x) {
+        val = x;
+        next = null;
     }
 }
 ```

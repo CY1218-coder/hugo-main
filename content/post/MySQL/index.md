@@ -186,38 +186,38 @@ InnoDB 是在 MySQL 5.5 之后成为默认的 MySQL 存储引擎，B+Tree 索引
 　　主键索引就是建立在主键字段上的索引，通常在创建表的时候一起创建，一张表最多只有一个主键索引，索引列的值不允许有空值。<br>
 　　在创建表时，创建主键索引的方式如下：
 ```sql
-            create table table_name(
-                ...
-                primary key (index_col_1) using btree
-            );
+create table table_name(
+    ...
+    primary key (index_col_1) using btree
+);
 ```
  - 唯一索引<br>
 　　唯一索引建立在 unique 字段上的索引，一张表可以有多个唯一索引，索引列的值必须唯一，但是允许有空值。<br>
 　　在创建表时，创建唯一索引的方式如下：<br>
 ```sql
-            create table table_name(
-                ...
-                unique key (index_col_1, index_col_2, ...)
-            );
+create table table_name(
+    ...
+    unique key (index_col_1, index_col_2, ...)
+);
 ```
 　　　　　建表后，如果要创建唯一索引，可以使用下面这条命令：
 ```sql
-            create unique index index_name
-            on table_name(index_col_1, index_col_2, ...);
+create unique index index_name
+on table_name(index_col_1, index_col_2, ...);
 ```
  - 普通索引<br>
 　　普通索引就是建立在普通字段上的索引，既不要求字段为主键，也不要求字段为 unique <br>
 　　在创建表时，创建普通索引的方式如下：<br>
 ```sql
-            create table table_name(
-                ...
-                index(index_col_1, index_col_2, ...)
-            );
+create table table_name(
+    ...
+    index(index_col_1, index_col_2, ...)
+);
 ```
 　　　　　建表后，如果要创建普通索引，可以使用下面这条命令：<br>
 ```sql
-            create index index_name
-            on table_name(index_col_1, index_col_2, ...);
+create index index_name
+on table_name(index_col_1, index_col_2, ...);
 ```
  - 前缀索引<br>
 　　前缀索引是指对字符类型字段的前几个字符建立的索引，而不是在整个字段上建立的索引<br>
@@ -225,15 +225,15 @@ InnoDB 是在 MySQL 5.5 之后成为默认的 MySQL 存储引擎，B+Tree 索引
 　　使用前缀索引的目的是为了减少索引占用的存储空间，提升查询效率。<br>
 　　在创建表时，创建前缀索引的方式如下：<br>
 ```sql
-            create table table_name(
-                ...
-                index(column_name(length))
-            );
+create table table_name(
+    ...
+    index(column_name(length))
+);
 ```
 　　　　　建表后，如果要创建前缀索引，可以使用下面这条命令：<br>
 ```sql
-            create index index_name
-            on table_name(column_name(length));
+create index index_name
+on table_name(column_name(length));
 ```
 
 #### 按字段个数分类
@@ -242,6 +242,59 @@ InnoDB 是在 MySQL 5.5 之后成为默认的 MySQL 存储引擎，B+Tree 索引
  - 联合索引：一个索引包含了多个列。<br>
 在业务场景中，如果存在多个查询条件，考虑针对于查询字段建立索引时，建议建立联合索引，而非单列索引。<br>
 ![](20261116001.png)
+
+最左前缀法则：<br>
+　　如果索引引了多列（联合索引），要遵守最左前缀法则。<br>
+　　最左前缀法则指的是查询从索引的最左列开始，并且不跳过索引中的列。<br>
+　　如果跳跃某一列，索引将部分失效（后面的字段索引失效）。<br>
+比如，如果创建了一个 (a, b, c) 联合索引，如果查询条件是以下这几种，就可以匹配上联合索引：<br>
+```sql
+where a=1；
+where a=1 and b=2 and c=3；
+where a=1 and b=2；
+```
+需要注意的是，因为有查询优化器，所以 a 字段在 where 子句的顺序并不重要。<br>
+如果查询条件是以下这几种，因为不符合最左匹配原则，所以就无法匹配上联合索引，联合索引就会失效:<br>
+```sql
+where b=2；
+where c=3；
+where b=2 and c=3；
+```
+上面这些查询条件之所以会失效，是因为(a, b, c) 联合索引<br>
+是先按 a 排序，在 a 相同的情况再按 b 排序，在 b 相同的情况再按 c 排序。<br>
+所以，b 和 c 是全局无序，局部相对有序的，<br>
+这样在没有遵循最左匹配原则的情况下，是无法利用到索引的。<br>
+
+联合索引范围查询：<br>
+　　联合索引有一些特殊情况，并不是查询过程使用了联合索引查询，就代表联合索引中的所有字段都用到了联合索引进行索引查询，也就是可能存在部分字段用到联合索引的 B+Tree，部分字段没有用到联合索引的 B+Tree 的情况。<br>
+　　这种特殊情况就发生在范围查询。联合索引的最左匹配原则会一直向右匹配直到遇到「范围查询」就会停止匹配。也就是范围查询的字段可以用到联合索引，但是在范围查询字段的后面的字段无法用到联合索引。<br>
+```sql
+select * from t_table where a > 1 and b = 2
+-- 联合索引（a, b）哪一个字段用到了联合索引的 B+Tree？
+```
+　　这条查询语句中，只有 a 字段使用了联合索引来进行索引查询，而 b 字段则没有使用到联合索引。<br>
+　　因为在符合 a > 1 条件的二级索引记录的范围里，b 字段的值是无序的。<br>
+　　通过查询语句我们可以知道，a 字段使用了 > 进行范围查询，联合索引的最左匹配原则在遇到 a 字段的范围查询（ >）后就停止匹配了，因此 b 字段并没有使用到联合索引。<br>
+举个例子，a>1 的情况下，有这些记录：<br>
+　　a=2，b=8<br>
+　　a=2，b=9<br>
+　　a=3，b=2<br>
+　　a=3，b=3<br>
+a>1 的查询，并不是按 a =2 、a =3这样去扫描索引的，而是 a 走了索引找到了第一个大于1的记录，也就是a=2，b=8开始。<br>
+接着就会根据叶子节点间的链表往后扫描记录。这时候 b 并不是有序的（b=8，b=9，b=2，b=3）无法利用二分查。<br>
+
+```sql
+select * from t_table where a >= 1 and b = 2
+-- 联合索引（a, b）哪一个字段用到了联合索引的 B+Tree？
+执行 where a>=2 and b=1 会被拆成两个sql：
+where a>2 and b=1 ，这一条 b 不能走索引
+where a=2 and b=1 ，这一条 a b 都能走索引
+```
+　　这条查询语句 a 和 b 字段都用到了联合索引进行索引查询。<br>
+　　虽然在符合 a>= 1 条件的二级索引记录的范围里，b 字段的值是「无序」的。<br>
+　　但是对于符合 a = 1 的二级索引记录的范围里，b 字段的值是「有序」的（因为对于联合索引，是先按照 a 字段的值排序，然后在 a 字段的值相同的情况下，再按照 b 字段的值进行排序）。<br>
+　　从这我们就可以分析得出，只有 a=1 and b=2 走了联合索引，然后后续的 a>1 其实还是不走联合索引。<br>
+
 
 ### 为什么 MySQL InnoDB 选择 B+tree 作为索引的数据结构？
 #### B+树和二叉树对比
