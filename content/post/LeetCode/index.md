@@ -69,6 +69,8 @@ class Solution {
 
 
 
+
+
 ## 二分
 
 ### [33] 搜索旋转排序数组
@@ -725,6 +727,411 @@ class Solution {
 
 ## 链表
 
+### [146] LRU 缓存
+```Java
+/*
+ * 请你设计并实现一个满足  LRU (最近最少使用) 缓存 约束的数据结构。
+ * 
+ * 实现 LRUCache 类：
+ * LRUCache(int capacity) 以 正整数 作为容量 capacity 初始化 LRU 缓存
+ * int get(int key) 如果关键字 key 存在于缓存中，则返回关键字的值，否则返回 -1 。
+ * void put(int key, int value) 如果关键字 key 已经存在，则变更其数据值 value ；如果不存在，则向缓存中插入该组
+ * key-value 。如果插入操作导致关键字数量超过 capacity ，则应该 逐出 最久未使用的关键字。
+ * 
+ * 函数 get 和 put 必须以 O(1) 的平均时间复杂度运行。
+ * 
+ * 示例：
+ * 输入
+ * ["LRUCache", "put", "put", "get", "put", "get", "put", "get", "get", "get"]
+ * [[2], [1, 1], [2, 2], [1], [3, 3], [2], [4, 4], [1], [3], [4]]
+ * 输出
+ * [null, null, null, 1, null, -1, null, -1, 3, 4]
+ * 
+ * 解释
+ * LRUCache lRUCache = new LRUCache(2);
+ * lRUCache.put(1, 1); // 缓存是 {1=1}
+ * lRUCache.put(2, 2); // 缓存是 {1=1, 2=2}
+ * lRUCache.get(1);    // 返回 1
+ * lRUCache.put(3, 3); // 该操作会使得关键字 2 作废，缓存是 {1=1, 3=3}
+ * lRUCache.get(2);    // 返回 -1 (未找到)
+ * lRUCache.put(4, 4); // 该操作会使得关键字 1 作废，缓存是 {4=4, 3=3}
+ * lRUCache.get(1);    // 返回 -1 (未找到)
+ * lRUCache.get(3);    // 返回 3
+ * lRUCache.get(4);    // 返回 4
+ * 
+ * 提示：
+ * 1 <= capacity <= 3000
+ * 0 <= key <= 10000
+ * 0 <= value <= 10^5
+ * 最多调用 2 * 10^5 次 get 和 put
+ */
+import java.util.*;
+// 双链表实现队列 , (新)L----R(旧) + 哈希表实现值和节点的映射
+class LRUCache {
+
+    // 双链表中的每一个节点
+    class Node {
+        int key, val;
+        Node left, right;
+
+        Node() {
+        }
+
+        Node(int key, int val) {
+            this.key = key;
+            this.val = val;
+            this.left = null;
+            this.right = null;
+        }
+    }
+
+    // 声明双向链表左右节点
+    Node L, R;
+    // 声明哈希表
+    HashMap<Integer, Node> hashMap;
+    // 声明缓存的最大容量
+    int n;
+
+    // 以正整数作为容量 capacity 初始化 LRU 缓存
+    public LRUCache(int capacity) {
+        // 初始化双向链表左右节点
+        L = new Node(-1, -1);
+        R = new Node(-1, -1);
+        L.right = R;
+        R.left = L;
+        // 初始化哈希表
+        hashMap = new HashMap<>();
+        // 初始化缓存的最大容量
+        n = capacity;
+    }
+
+    // 如果关键字 key 存在于缓存中，则返回关键字的值，否则返回 -1
+    public int get(int key) {
+        // 存在
+        if (hashMap.containsKey(key)) {
+            // 获取当前节点
+            Node node = hashMap.get(key);
+            // 删除后重新插入
+            delete(node);
+            insert(node);
+            // 返回节点对应的值
+            return node.val;
+        }
+        // 不存在
+        return -1;
+    }
+
+    // 如果关键字 key 已存在，则变更其数据值 value ; 如果不存在，则向缓存中插入该组
+    public void put(int key, int value) {
+        // 存在
+        if (hashMap.containsKey(key)) {
+            // 获取当前节点
+            Node node = hashMap.get(key);
+            // 变更其数据值
+            node.val = value;
+            // 删除后重新插入
+            delete(node);
+            insert(node);
+        }
+        // 不存在
+        else {
+            // 如果缓存已满 , 在右侧删除节点(出队)
+            if (hashMap.size() == n) {
+                Node nodeTmp = R.left;
+                int keyTmp = R.left.key;
+                delete(nodeTmp);
+                // 注意 : 哈希表中也要删除!!!
+                hashMap.remove(keyTmp);
+            }
+            // 创建新节点
+            Node node = new Node(key, value);
+            // 向缓存中插入该组
+            insert(node);
+            // 注意 : 哈希表中也要插入!!!
+            hashMap.put(key, node);
+        }
+    }
+
+    // 删除指定节点
+    public void delete(Node node) {
+        node.left.right = node.right;
+        node.right.left = node.left;
+    }
+
+    // 在左侧插入指定节点(入队)
+    public void insert(Node node) {
+        node.left = L;
+        node.right = L.right;
+        L.right.left = node;
+        L.right = node;
+    }
+}
+```
+
+
+### [21] 合并两个有序链表
+```Java
+/*
+ * 将两个升序链表合并为一个新的 升序 链表并返回。
+ * 新链表是通过拼接给定的两个链表的所有节点组成的。 
+ * 
+ * 示例 1：
+ * 输入：l1 = [1,2,4], l2 = [1,3,4]
+ * 输出：[1,1,2,3,4,4]
+ * 
+ * 示例 2：
+ * 输入：l1 = [], l2 = []
+ * 输出：[]
+ * 
+ * 示例 3：
+ * 输入：l1 = [], l2 = [0]
+ * 输出：[0]
+ * 
+ * 提示：
+ * 两个链表的节点数目范围是 [0, 50]
+ * -100 
+ * l1 和 l2 均按 非递减顺序 排列
+ */
+class Solution {
+    public ListNode mergeTwoLists(ListNode list1, ListNode list2) {
+        // 创建一个节点（ans），它的 next 指向最终结果的头节点
+        ListNode ans = new ListNode(-1, null);
+        // cur 负责游走和拼接节点
+        ListNode cur = ans;
+        while (list1 != null && list2 != null) {
+            if (list1.val <= list2.val) {
+                cur.next = list1;
+                list1 = list1.next;
+            }
+            else {
+                cur.next = list2;
+                list2 = list2.next;
+            }
+            // 移动结果链表的指针
+            cur = cur.next;
+        }
+        // 循环结束后，将剩余的链表直接接到末尾
+        cur.next = (list1 == null) ? list2 : list1;
+        // 返回节点的下一个节点，即真正的头节点
+        return ans.next;
+    }
+}
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode() {
+    }
+
+    ListNode(int val) {
+        this.val = val;
+    }
+
+    ListNode(int val, ListNode next) {
+        this.val = val;
+        this.next = next;
+    }
+}
+```
+
+### [876] 链表的中间结点
+```Java
+/*
+ * 给你单链表的头结点 head ，请你找出并返回链表的中间结点。
+ * 如果有两个中间结点，则返回第二个中间结点。
+ * 
+ * 示例 1：
+ * 输入：head = [1,2,3,4,5]
+ * 输出：[3,4,5]
+ * 解释：链表只有一个中间结点，值为 3 。
+ * 
+ * 示例 2：
+ * 输入：head = [1,2,3,4,5,6]
+ * 输出：[4,5,6]
+ * 解释：该链表有两个中间结点，值分别为 3 和 4 ，返回第二个结点。
+ * 
+ * 提示：
+ * 链表的结点数范围是 [1, 100]
+ * 1 <= Node.val <= 100
+ */
+class Solution {
+    public ListNode middleNode(ListNode head) {
+        int n = 0;
+        ListNode p = head;
+        while (p != null) {
+            n++;
+            p = p.next;
+        }
+        ListNode slow = head;
+        ListNode fast = head;
+        while (fast.next != null && fast.next.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        if (n % 2 == 1)
+            return slow;
+        else
+            return slow.next;
+    }
+}
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode() {
+    }
+
+    ListNode(int val) {
+        this.val = val;
+    }
+
+    ListNode(int val, ListNode next) {
+        this.val = val;
+        this.next = next;
+    }
+}
+```
+
+
+
+### [24] 两两交换链表中的节点
+```Java
+/*
+ * 给你一个链表，两两交换其中相邻的节点，并返回交换后链表的头节点。
+ * 你必须在不修改节点内部的值的情况下完成本题（即，只能进行节点交换）。
+ * 
+ * 示例 1：
+ * 输入：head = [1,2,3,4]
+ * 输出：[2,1,4,3]
+ * 
+ * 示例 2：
+ * 输入：head = []
+ * 输出：[]
+ * 
+ * 示例 3：
+ * 输入：head = [1]
+ * 输出：[1]
+ * 
+ * 提示：
+ * 链表中节点的数目在范围 [0, 100] 内
+ * 0 <= Node.val <= 100
+ */
+class Solution {
+    public ListNode swapPairs(ListNode head) {
+        ListNode dummy = new ListNode(-1, head);
+        for (ListNode p = dummy; p.next != null && p.next.next != null;p=p.next.next) {
+            ListNode a = p.next;
+            ListNode b = p.next.next;
+            p.next=b;
+            a.next=b.next;
+            b.next=a;
+        }
+        return dummy.next;
+    }
+}
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode() {
+    }
+
+    ListNode(int val) {
+        this.val = val;
+    }
+
+    ListNode(int val, ListNode next) {
+        this.val = val;
+        this.next = next;
+    }
+}
+```
+
+
+
+### [160] 相交链表
+```Java
+/*
+ * 给你两个单链表的头节点 headA 和 headB ，请你找出并返回两个单链表相交的起始节点。
+ * 如果两个链表不存在相交节点，返回 null 。
+ * 
+ * 图示两个链表在节点 c1 开始相交：
+ * 题目数据 保证 整个链式结构中不存在环。
+ * 注意，函数返回结果后，链表必须 保持其原始结构 。
+ * 自定义评测：
+ * 评测系统 的输入如下（你设计的程序 不适用 此输入）：
+ * intersectVal - 相交的起始节点的值。如果不存在相交节点，这一值为 0
+ * listA - 第一个链表
+ * listB - 第二个链表
+ * skipA - 在 listA 中（从头节点开始）跳到交叉节点的节点数
+ * skipB - 在 listB 中（从头节点开始）跳到交叉节点的节点数
+ * 评测系统将根据这些输入创建链式数据结构，并将两个头节点 headA 和 headB 传递给你的程序。
+ * 如果程序能够正确返回相交节点，那么你的解决方案将被视作正确答案 。
+ * 
+ * 示例 1：
+ * 输入：intersectVal = 8, listA = [4,1,8,4,5], listB = [5,6,1,8,4,5], skipA = 2,
+ * skipB = 3
+ * 输出：Intersected at '8'
+ * 解释：相交节点的值为 8 （注意，如果两个链表相交则不能为 0）。
+ * 从各自的表头开始算起，链表 A 为 [4,1,8,4,5]，链表 B 为 [5,6,1,8,4,5]。
+ * 在 A 中，相交节点前有 2 个节点；在 B 中，相交节点前有 3 个节点。
+ * — 请注意相交节点的值不为 1，因为在链表 A 和链表 B 之中值为 1 的节点 (A 中第二个节点和 B 中第三个节点)
+ * 是不同的节点。换句话说，它们在内存中指向两个不同的位置，而链表 A 和链表 B 中值为 8 的节点 (A 中第三个节点，B 中第四个节点)
+ * 在内存中指向相同的位置。
+ * 
+ * 示例 2：
+ * 输入：intersectVal = 2, listA = [1,9,1,2,4], listB = [3,2,4], skipA = 3, skipB
+ * = 1
+ * 输出：Intersected at '2'
+ * 解释：相交节点的值为 2 （注意，如果两个链表相交则不能为 0）。
+ * 从各自的表头开始算起，链表 A 为 [1,9,1,2,4]，链表 B 为 [3,2,4]。
+ * 在 A 中，相交节点前有 3 个节点；在 B 中，相交节点前有 1 个节点。
+ * 
+ * 示例 3：
+ * 输入：intersectVal = 0, listA = [2,6,4], listB = [1,5], skipA = 3, skipB = 2
+ * 输出：No intersection
+ * 解释：从各自的表头开始算起，链表 A 为 [2,6,4]，链表 B 为 [1,5]。
+ * 由于这两个链表不相交，所以 intersectVal 必须为 0，而 skipA 和 skipB 可以是任意值。
+ * 这两个链表不相交，因此返回 null 。
+ * 
+ * 提示：
+ * listA 中节点数目为 m
+ * listB 中节点数目为 n
+ * 1 <= m, n <= 3 * 10^4
+ * 1 <= Node.val <= 10^5
+ * 0 <= skipA <= m
+ * 0 <= skipB <= n
+ * 如果 listA 和 listB 没有交点，intersectVal 为 0
+ * 如果 listA 和 listB 有交点，intersectVal == listA[skipA] == listB[skipB]
+ * 
+ * 进阶：你能否设计一个时间复杂度 O(m + n) 、仅用 O(1) 内存的解决方案？
+ * 
+ */
+class Solution {
+    public ListNode getIntersectionNode(ListNode headA, ListNode headB) {
+        ListNode A = headA, B = headB;
+        while (A != B) {
+            // 如果 A 走到 null，就跳到 headB；否则继续走
+            A = (A == null) ? headB : A.next;
+            // 如果 B 走到 null，就跳到 headA；否则继续走
+            B = (B == null) ? headA : B.next;
+        }
+        // 相遇点即为交点；如果都走到 null，说明无交点，返回 null
+        return A;
+    }
+}
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode(int x) {
+        val = x;
+        next = null;
+    }
+}
+```
+
+
 ### [206] 反转链表
 ```Java
 /*
@@ -814,7 +1221,7 @@ class ListNode {
 ### [92] 反转链表 II
 ```Java
 /*
- * 给你单链表的头指针 head 和两个整数 left 和 right ，其中 left  。
+ * 给你单链表的头指针 head 和两个整数 left 和 right 。
  * 请你反转从位置 left 到位置 right 的链表节点，返回反转后的链表 。
  * 
  * 示例 1：
@@ -876,6 +1283,243 @@ class ListNode {
     }
 }
 ```
+
+### [234] 回文链表
+```Java
+/*
+ * 给你一个单链表的头节点 head ，请你判断该链表是否为回文链表。
+ * 如果是，返回 true ；否则，返回 false 。
+ * 
+ * 示例 1：
+ * 输入：head = [1,2,2,1]
+ * 输出：true
+ * 
+ * 示例 2：
+ * 输入：head = [1,2]
+ * 输出：false
+ * 
+ * 提示：
+ * 链表中节点数目在范围[1, 10^5] 内
+ * 0 <= Node.val <= 9
+ * 
+ * 进阶：你能否用 O(n) 时间复杂度和 O(1) 空间复杂度解决此题？
+ */
+class Solution {
+    public boolean isPalindrome(ListNode head) {
+        // 计算整个链表长度
+        int n = 0;
+        ListNode t = head;
+        while (t != null) {
+            t = t.next;
+            n++;
+        }
+        // 特判
+        if (n <= 1) {
+            return true;
+        }
+        // 前半段：n-half
+        // 后半段：half
+        // 找到后半段的头结点
+        int half = n / 2;
+        ListNode a = head;
+        for (int i = 0; i < n - half; i++) {
+            a = a.next;
+        }
+        // 后半段翻转
+        ListNode b = a.next;
+        for (int i = 0; i < half - 1; i++) {
+            ListNode c = b.next;
+            b.next = a;
+            a = b;
+            b = c;
+        }
+        ListNode tail = a;
+        // 前半段和后半段是否相等
+        boolean ans = true;
+        ListNode L = head;
+        ListNode R = tail;
+        for (int i = 0; i < half; i++) {
+            if (L.val != R.val) {
+                ans = false;
+                break;
+            }
+            L = L.next;
+            R = R.next;
+        }
+        // 后半段再次翻转(还原)
+        a = tail;
+        b = a.next;
+        for (int i = 0; i < half - 1; i++) {
+            ListNode c = b.next;
+            b.next = a;
+            a = b;
+            b = c;
+        }
+        tail.next = null;
+        // 返回答案
+        return ans;
+    }
+}
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode() {
+    }
+
+    ListNode(int val) {
+        this.val = val;
+    }
+
+    ListNode(int val, ListNode next) {
+        this.val = val;
+        this.next = next;
+    }
+}
+```
+
+
+### [143] 重排链表
+![重排链表](20261120001.png)
+```Java
+/*
+ * 给定一个单链表 L 的头节点 head ，单链表 L 表示为：
+ * L0 → L1 → … → Ln - 1 → Ln
+ * 请将其重新排列后变为：
+ * L0 → Ln → L1 → Ln - 1 → L2 → Ln - 2 → …
+ * 不能只是单纯的改变节点内部的值，而是需要实际的进行节点交换。
+ * 
+ * 示例 1：
+ * 输入：head = [1,2,3,4]
+ * 输出：[1,4,2,3]
+ * 
+ * 示例 2：
+ * 输入：head = [1,2,3,4,5]
+ * 输出：[1,5,2,4,3]
+ * 
+ * 提示：
+ * 链表的长度范围为 [1, 5 * 10^4]
+ * 1 <= node.val <= 1000
+ */
+class Solution {
+    // 寻找链表中点 + 链表的翻转 + 链表的合并
+    public void reorderList(ListNode head) {
+        // 寻找链表中点（偶数链表指向靠左的那个节点）
+        ListNode slow = head;
+        ListNode fast = head;
+        while (fast.next != null && fast.next.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        // 切断前半段和后半段
+        ListNode headNew = slow.next;
+        slow.next = null;
+        // 接下来翻转后半段的所有节点
+        ListNode cur = headNew;
+        ListNode pre = null;
+        while (cur != null) {
+            ListNode tmp = cur.next;
+            cur.next = pre;
+            pre = cur;
+            cur = tmp;
+        }
+        // 此时 pre 是后半段翻转后的头节点（也就是原链表的尾节点）
+        // 交叉合并两段链表（后半段长度必然小于或等于前半段）
+        ListNode p1 = head;
+        ListNode p2 = pre;
+        while (p2 != null) {
+            ListNode tmp1 = p1.next;
+            ListNode tmp2 = p2.next;
+            p1.next = p2;
+            p2.next = tmp1;
+            p1 = tmp1;
+            p2 = tmp2;
+        }
+    }
+}
+
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode() {
+    }
+
+    ListNode(int val) {
+        this.val = val;
+    }
+
+    ListNode(int val, ListNode next) {
+        this.val = val;
+        this.next = next;
+    }
+}
+```
+
+### [19] 删除链表的倒数第 N 个结点
+```Java
+/*
+ * 给你一个链表，删除链表的倒数第 n 个结点，并且返回链表的头结点。
+ * 
+ * 示例 1：
+ * 输入：head = [1,2,3,4,5], n = 2
+ * 输出：[1,2,3,5]
+ * 
+ * 示例 2：
+ * 输入：head = [1], n = 1
+ * 输出：[]
+ * 
+ * 示例 3：
+ * 输入：head = [1,2], n = 1
+ * 输出：[1]
+ * 
+ * 提示：
+ * 链表中结点的数目为 sz
+ * 1 <= sz <= 30
+ * 0 <= Node.val <= 100
+ * 1 <= n <= sz
+ * 
+ * 进阶：你能尝试使用一趟扫描实现吗？
+ */
+class Solution {
+    public ListNode removeNthFromEnd(ListNode head, int n) {
+        // 虚拟头结点
+        ListNode dummy = new ListNode(-1, head);
+        int len = 0;
+        ListNode p = head;
+        while (p != null) {
+            len++;
+            p = p.next;
+        }
+        // 删除倒数第n个点 等价于 删除正数第 len-n+1 个点
+        // 它的前驱为:正数第 len-n 个点
+        p = dummy;
+        for (int i = 0; i < len - n; i++) {
+            p = p.next;
+        }
+        // 执行删除操作
+        p.next = p.next.next;
+        return dummy.next;
+    }
+}
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode() {
+    }
+
+    ListNode(int val) {
+        this.val = val;
+    }
+
+    ListNode(int val, ListNode next) {
+        this.val = val;
+        this.next = next;
+    }
+}
+```
+
 
 ### [83] 删除排序链表中的重复元素
 ```Java
