@@ -1456,6 +1456,105 @@ class ListNode {
 }
 ```
 
+### [148] 排序链表
+```Java
+/*
+ * 给你链表的头结点 head ，请将其按 升序 排列并返回 排序后的链表 。
+ * 
+ * 示例 1：
+ * 输入：head = [4,2,1,3]
+ * 输出：[1,2,3,4]
+ * 
+ * 示例 2：
+ * 输入：head = [-1,5,3,4,0]
+ * 输出：[-1,0,3,4,5]
+ * 
+ * 示例 3：
+ * 输入：head = []
+ * 输出：[]
+ * 
+ * 提示：
+ * 链表中节点的数目在范围 [0, 5 * 10^4] 内
+ * -10^5 <= Node.val <= 10^5
+ * 
+ * 进阶：你可以在 O(n log n) 时间复杂度和常数级空间复杂度下，对链表进行排序吗？
+ */
+class Solution {
+    public ListNode sortList(ListNode head) {
+        // 计算链表长度
+        int n = 0;
+        for (ListNode p = head; p != null; p = p.next) {
+            n++;
+        }
+        // 虚拟头节点
+        ListNode dummy = new ListNode(-1,head);
+        // 迭代归并
+        // step 表示每次需要合并的两个子链表的长度
+        for (int step = 1; step < n; step *= 2) {
+            ListNode pre = dummy;       // pre 用于串联合并后的节点
+            ListNode cur = dummy.next;  // cur 用于遍历本轮的链表
+            while (cur != null) {
+                // 截取第一段长度为 step 的链表
+                ListNode head1 = cur;
+                for (int i = 1; i < step && cur.next != null; i++) {
+                    cur = cur.next;
+                }
+                // 截取第二段长度为 step 的链表
+                ListNode head2 = cur.next;
+                cur.next = null;
+                cur = head2;
+                for (int i = 1; i < step && cur != null && cur.next != null; i++) {
+                    cur = cur.next;
+                }
+                // 记录下一轮要处理的起点
+                ListNode next = null;
+                if (cur != null) {
+                    next = cur.next;
+                    cur.next = null;
+                }
+                // 合并 head1 和 head2 并直接接到 pre 后面
+                while (head1 != null && head2 != null) {
+                    if (head1.val <= head2.val) {
+                        pre.next = head1;
+                        head1 = head1.next;
+                    } else {
+                        pre.next = head2;
+                        head2 = head2.next;
+                    }
+                    pre = pre.next;
+                }
+                // 把剩下的没合并完的链表直接接上
+                pre.next = (head1 != null) ? head1 : head2;
+                // 把 pre 移到当前合并好的链表的尾部，准备下一次合并
+                while (pre.next != null) {
+                    pre = pre.next;
+                }
+                // 继续处理后面的链表
+                cur = next;
+            }
+        }
+        return dummy.next;
+    }
+}
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode() {
+    }
+
+    ListNode(int val) {
+        this.val = val;
+    }
+
+    ListNode(int val, ListNode next) {
+        this.val = val;
+        this.next = next;
+    }
+}
+```
+
+
 ### [19] 删除链表的倒数第 N 个结点
 ```Java
 /*
