@@ -1437,7 +1437,6 @@ class Solution {
         }
     }
 }
-
 class ListNode {
     int val;
     ListNode next;
@@ -1456,7 +1455,9 @@ class ListNode {
 }
 ```
 
+
 ### [148] 排序链表
+![排序链表](20261122001.png)
 ```Java
 /*
  * 给你链表的头结点 head ，请将其按 升序 排列并返回 排序后的链表 。
@@ -1481,25 +1482,20 @@ class ListNode {
  */
 class Solution {
     public ListNode sortList(ListNode head) {
-        // 计算链表长度
         int n = 0;
         for (ListNode p = head; p != null; p = p.next) {
             n++;
         }
-        // 虚拟头节点
-        ListNode dummy = new ListNode(-1,head);
-        // 迭代归并
-        // step 表示每次需要合并的两个子链表的长度
+        ListNode dummy = new ListNode(-1, head);
         for (int step = 1; step < n; step *= 2) {
-            ListNode pre = dummy;       // pre 用于串联合并后的节点
-            ListNode cur = dummy.next;  // cur 用于遍历本轮的链表
+            // 链表的真实头节点已经变成了 dummy.next
+            ListNode pre = dummy;
+            ListNode cur = dummy.next;
             while (cur != null) {
-                // 截取第一段长度为 step 的链表
                 ListNode head1 = cur;
-                for (int i = 1; i < step && cur.next != null; i++) {
+                for (int i = 1; i < step && cur != null && cur.next != null; i++) {
                     cur = cur.next;
                 }
-                // 截取第二段长度为 step 的链表
                 ListNode head2 = cur.next;
                 cur.next = null;
                 cur = head2;
@@ -1507,30 +1503,33 @@ class Solution {
                     cur = cur.next;
                 }
                 // 记录下一轮要处理的起点
-                ListNode next = null;
+                ListNode tmp = null;
                 if (cur != null) {
-                    next = cur.next;
+                    tmp = cur.next;
                     cur.next = null;
                 }
-                // 合并 head1 和 head2 并直接接到 pre 后面
                 while (head1 != null && head2 != null) {
                     if (head1.val <= head2.val) {
                         pre.next = head1;
                         head1 = head1.next;
+                        pre = pre.next;
                     } else {
                         pre.next = head2;
                         head2 = head2.next;
+                        pre = pre.next;
                     }
-                    pre = pre.next;
                 }
-                // 把剩下的没合并完的链表直接接上
-                pre.next = (head1 != null) ? head1 : head2;
-                // 把 pre 移到当前合并好的链表的尾部，准备下一次合并
+                if (head1 != null) {
+                    pre.next = head1;
+                }
+                if (head2 != null) {
+                    pre.next = head2;
+                }
+                // 把 pre 移到当前合并好的链表的尾部
                 while (pre.next != null) {
                     pre = pre.next;
                 }
-                // 继续处理后面的链表
-                cur = next;
+                cur = tmp;
             }
         }
         return dummy.next;
