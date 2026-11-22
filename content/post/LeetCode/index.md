@@ -1,6 +1,6 @@
 +++
 title = 'LeetCodeHot'
-date = 2026-11-14T10:10:00+08:00
+date = 2026-08-31T10:10:00+08:00
 draft = false
 categories = ["算法"]
 tags = []
@@ -375,6 +375,9 @@ class Solution {
     }
 }
 ```
+
+
+## 哈希
 
 
 
@@ -1508,6 +1511,7 @@ class Solution {
                     tmp = cur.next;
                     cur.next = null;
                 }
+                cur = tmp;
                 while (head1 != null && head2 != null) {
                     if (head1.val <= head2.val) {
                         pre.next = head1;
@@ -1529,7 +1533,6 @@ class Solution {
                 while (pre.next != null) {
                     pre = pre.next;
                 }
-                cur = tmp;
             }
         }
         return dummy.next;
@@ -1854,3 +1857,771 @@ class ListNode {
     }
 }
 ```
+
+
+
+## 二叉树
+
+### [144] 二叉树的前序遍历
+```Java
+/*
+ * 给你二叉树的根节点 root ，返回它节点值的 前序 遍历。
+ * 
+ * 示例 1：
+ * 输入：root = [1,null,2,3]
+ * 输出：[1,2,3]
+ * 
+ * 示例 2：
+ * 输入：root = [1,2,3,4,5,null,8,null,null,6,7,9]
+ * 输出：[1,2,4,5,6,7,3,8,9]
+ * 
+ * 示例 3：
+ * 输入：root = []
+ * 输出：[]
+ * 
+ * 示例 4：
+ * 输入：root = [1]
+ * 输出：[1]
+ * 
+ * 提示：
+ * 树中节点数目在范围 [0, 100] 内
+ * -100 <= Node.val <= 100
+ * 
+ * 进阶：递归算法很简单，你可以通过迭代算法完成吗？
+ */
+
+// 迭代
+class SolutionDD {
+    public List<Integer> preorderTraversal(TreeNode root) {
+        List<Integer> ans = new ArrayList<>();
+        Stack<TreeNode> stk = new Stack<>();
+        // 只要当前节点不为空，或者栈中还有节点，就继续遍历
+        while (root != null || !stk.empty()) {
+            // 将当前节点(并将其加入结果集)及所有的左子节点压入栈中
+            while (root != null) {
+                ans.add(root.val);
+                stk.push(root);
+                root = root.left;
+            }
+            // 此时 root 为 null，说明左子树走到底了，需要弹栈访问节点
+            if (!stk.empty()) {
+                // 查看栈顶节点（最左节点）
+                root = stk.peek();
+                // 弹出栈顶节点（已经处理完毕，不再需要）
+                stk.pop();
+                // 转向右子树
+                // 如果右子树为空，下一次外层循环会继续弹栈回溯
+                // 如果右子树不为空，下一次外层循环会进入内层 while 一路向左
+                root = root.right;
+            }
+        }
+        return ans;
+    }
+}
+
+// 递归
+class SolutionDG {
+    List<Integer> ans = new ArrayList<>();
+
+    public List<Integer> preorderTraversal(TreeNode root) {
+        dfs(root);
+        return ans;
+    }
+
+    public void dfs(TreeNode root) {
+        if (root == null)
+            return;
+        // 根左右
+        ans.add(root.val);
+        dfs(root.left);
+        dfs(root.right);
+    }
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
+
+### [94] 二叉树的中序遍历
+```Java
+/*
+ * 给定一个二叉树的根节点 root ，返回 它的 中序 遍历 。
+ * 
+ * 示例 1：
+ * 输入：root = [1,null,2,3]
+ * 输出：[1,3,2]
+ * 
+ * 示例 2：
+ * 输入：root = []
+ * 输出：[]
+ * 
+ * 示例 3：
+ * 输入：root = [1]
+ * 输出：[1]
+ * 
+ * 提示：
+ * 树中节点数目在范围 [0, 100] 内
+ * -100 <= Node.val <= 100
+ * 
+ * 进阶: 递归算法很简单，你可以通过迭代算法完成吗？
+ */
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Stack;
+
+// 迭代
+class SolutionDD {
+    public List<Integer> inorderTraversal(TreeNode root) {
+        List<Integer> ans = new ArrayList<>();
+        Stack<TreeNode> stk = new Stack<>();
+        // 只要当前节点不为空，或者栈中还有节点，就继续遍历
+        while (root != null || !stk.empty()) {
+            // 将当前节点及所有的左子节点压入栈中
+            while (root != null) {
+                stk.push(root);
+                root = root.left;
+            }
+            // 此时 root 为 null，说明左子树走到底了，需要弹栈访问节点
+            if(!stk.empty()){
+                // 查看栈顶节点（最左节点），并将其加入结果集
+                root = stk.peek();
+                ans.add(root.val);
+                // 弹出栈顶节点（已经处理完毕，不再需要）
+                stk.pop();
+                // 转向右子树
+                // 如果右子树为空，下一次外层循环会继续弹栈回溯
+                // 如果右子树不为空，下一次外层循环会进入内层 while 一路向左
+                root = root.right;
+            }
+        }
+        return ans;
+    }
+}
+
+// 递归
+class SolutionDG {
+    private List<Integer> ans;
+
+    public List<Integer> inorderTraversal(TreeNode root) {
+        ans = new ArrayList<>();
+        dfs(root);
+        return ans;
+    }
+
+    public void dfs(TreeNode root) {
+        if (root == null)
+            return;
+        // 左
+        dfs(root.left);
+        // 根
+        ans.add(root.val);
+        // 右
+        dfs(root.right);
+    }
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
+
+
+### [145] 二叉树的后序遍历
+```Java
+/*
+ * 给你一棵二叉树的根节点 root ，返回其节点值的 后序遍历 。
+ * 
+ * 示例 1：
+ * 输入：root = [1,null,2,3]
+ * 输出：[3,2,1]
+ * 
+ * 示例 2：
+ * 输入：root = [1,2,3,4,5,null,8,null,null,6,7,9]
+ * 输出：[4,6,7,5,2,9,8,3,1]
+ * 
+ * 示例 3：
+ * 输入：root = []
+ * 输出：[]
+ * 
+ * 示例 4：
+ * 输入：root = [1]
+ * 输出：[1]
+ * 
+ * 提示：
+ * 树中节点的数目在范围 [0, 100] 内
+ * -100 <= Node.val <= 100
+ * 
+ * 进阶：递归算法很简单，你可以通过迭代算法完成吗？
+ */
+// 迭代
+class SolutionDD {
+    public List<Integer> postorderTraversal(TreeNode root) {
+        List<Integer> ans = new ArrayList<>();
+        Stack<TreeNode> stk = new Stack<>();
+        // 记录上一个被完全访问过的节点
+        TreeNode lastVisited = null; 
+        
+        while (root != null || !stk.isEmpty()) {
+            // 一路向左，把左子节点全部压栈
+            while (root != null) {
+                stk.push(root);
+                root = root.left;
+            }
+            
+            // 此时 root 为 null，查看栈顶节点
+            TreeNode peekNode = stk.peek();
+            
+            // 如果右子树存在，且右子树还没被访问过，就去处理右子树
+            if (peekNode.right != null && peekNode.right != lastVisited) {
+                root = peekNode.right;
+            } else {
+                // 否则（右子树为空，或者右子树已经处理过了），可以安全地弹出并访问当前节点
+                ans.add(peekNode.val);
+                // 标记为已访问，并弹栈
+                lastVisited = stk.pop();
+                // 注意这里 root 保持为 null，下一次循环会直接继续弹栈回溯
+            }
+        }
+        return ans;
+    }
+}
+
+// 递归
+class SolutionDG {
+
+    List<Integer> ans = new ArrayList<>();
+
+    public List<Integer> postorderTraversal(TreeNode root) {
+        dfs(root);
+        return ans;
+    }
+
+    public void dfs(TreeNode root) {
+        if (root == null)
+            return;
+        // 左右根
+        dfs(root.left);
+        dfs(root.right);
+        ans.add(root.val);
+    }
+
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
+
+
+
+### [101] 对称二叉树
+```Java
+/*
+ * 给你一个二叉树的根节点 root ， 检查它是否轴对称。
+ * 
+ * 示例 1：
+ * 输入：root = [1,2,2,3,4,4,3]
+ * 输出：true
+ * 
+ * 示例 2：
+ * 输入：root = [1,2,2,null,3,null,3]
+ * 输出：false
+ * 
+ * 提示：
+ * 树中节点数目在范围 [1, 1000] 内
+ * -100 <= Node.val <= 100
+ * 
+ * 进阶：你可以运用递归和迭代两种方法解决这个问题吗？
+ */
+import java.util.Stack;
+// 迭代
+class SolutionDD {
+    public boolean isSymmetric(TreeNode root) {
+        if (root == null)
+            return true;
+        // 栈中成对存放需要比较的节点
+        Stack<TreeNode> stk = new Stack<>();
+        // 入栈：先左后右
+        stk.push(root.left);
+        stk.push(root.right);
+        while (!stk.empty()) {
+            // 出栈：先右后左
+            TreeNode R = stk.pop();
+            TreeNode L = stk.pop();
+            // 两个都为空，说明对称，继续下一对
+            if (L == null && R == null)
+                continue;
+            // 其中一个为空，或者值不相等，说明不对称
+            if (L == null || R == null || L.val != R.val)
+                return false;
+            // 按对称顺序压入栈：左左 vs 右右，左右 vs 右左
+            stk.push(L.left);
+            stk.push(R.right);
+            stk.push(L.right);
+            stk.push(R.left);
+        }
+        return true;
+    }
+}
+
+// 递归
+class SolutionDG {
+    public boolean isSymmetric(TreeNode root) {
+        if (root == null)
+            return true;
+        return dfs(root.left, root.right);
+    }
+
+    public boolean dfs(TreeNode L, TreeNode R) {
+        if (L == null && R == null)
+            return true;
+        if (L != null && R != null) {
+            if (L.val != R.val)
+                return false;
+            return dfs(L.left, R.right) && dfs(L.right, R.left);
+        }
+        return false;
+    }
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
+
+### [104] 二叉树的最大深度
+```Java
+/*
+ * 给定一个二叉树 root ，返回其最大深度。
+ * 二叉树的 最大深度 是指从根节点到最远叶子节点的最长路径上的节点数。
+ * 
+ * 示例 1：
+ * 输入：root = [3,9,20,null,null,15,7]
+ * 输出：3
+ * 
+ * 示例 2：
+ * 输入：root = [1,null,2]
+ * 输出：2
+ * 
+ * 提示：
+ * 树中节点的数量在 [0, 10^4] 区间内。
+ * -100 <= Node.val <= 100
+ */
+class Solution {
+    public int maxDepth(TreeNode root) {
+        if (root == null)
+            return 0;
+        int l = maxDepth(root.left);
+        int r = maxDepth(root.right);
+        return Math.max(l, r) + 1;
+    }
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
+
+
+### [110] 平衡二叉树
+```Java
+/*
+ * 给定一个二叉树，判断它是否是 平衡二叉树  
+ * 
+ * 示例 1：
+ * 输入：root = [3,9,20,null,null,15,7]
+ * 输出：true
+ * 
+ * 示例 2：
+ * 输入：root = [1,2,2,3,3,null,null,4,4]
+ * 输出：false
+ * 
+ * 示例 3：
+ * 输入：root = []
+ * 输出：true
+ * 
+ * 提示：
+ * 树中的节点数在范围 [0, 5000] 内
+ * -10^4 <= Node.val <= 10^4
+ */
+class Solution {
+    public boolean isBalanced(TreeNode root) {
+        if (root == null)
+            return true;
+        int l = maxDepth(root.left);
+        int r = maxDepth(root.right);
+        boolean flag = Math.abs(r - l) < 2;
+        return flag && isBalanced(root.left) && isBalanced(root.right);
+    }
+
+    public int maxDepth(TreeNode root) {
+        if (root == null)
+            return 0;
+        int l = maxDepth(root.left);
+        int r = maxDepth(root.right);
+        return Math.max(l, r) + 1;
+    }
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
+
+### [112] 路径总和
+```Java
+/*
+ * 给你二叉树的根节点 root 和一个表示目标和的整数 targetSum 。
+ * 判断该树中是否存在 根节点到叶子节点的路径，这条路径上所有节点值相加等于目标和 targetSum 。
+ * 如果存在，返回 true ；否则，返回 false 。
+ * 叶子节点 是指没有子节点的节点。
+ * 
+ * 示例 1：
+ * 输入：root = [5,4,8,11,null,13,4,7,2,null,null,null,1], targetSum = 22
+ * 输出：true
+ * 解释：等于目标和的根节点到叶节点路径如上图所示。
+ * 
+ * 示例 2：
+ * 输入：root = [1,2,3], targetSum = 5
+ * 输出：false
+ * 解释：树中存在两条根节点到叶子节点的路径：
+ * (1 --> 2): 和为 3
+ * (1 --> 3): 和为 4
+ * 不存在 sum = 5 的根节点到叶子节点的路径。
+ * 
+ * 示例 3：
+ * 输入：root = [], targetSum = 0
+ * 输出：false
+ * 解释：由于树是空的，所以不存在根节点到叶子节点的路径。
+ * 
+ * 提示：
+ * 树中节点的数目在范围 [0, 5000] 内
+ * -1000 <= Node.val <= 1000
+ * -1000 <= targetSum <= 1000
+ */
+class Solution {
+    public boolean hasPathSum(TreeNode root, int targetSum) {
+        if (root == null)
+            return false;
+        targetSum -= root.val;
+        if (root.left == null && root.right == null)
+            return targetSum == 0;
+        boolean flagL = root.left != null && hasPathSum(root.left, targetSum);
+        boolean flagR = root.right != null && hasPathSum(root.right, targetSum);
+        return flagL || flagR;
+    }
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
+
+
+### [113] 路径总和 II
+```Java
+/*
+ * 给你二叉树的根节点 root 和一个整数目标和 targetSum ，
+ * 找出所有 从根节点到叶子节点 路径总和等于给定目标和的路径。
+ * 叶子节点 是指没有子节点的节点。
+ * 
+ * 示例 1：
+ * 输入：root = [5,4,8,11,null,13,4,7,2,null,null,5,1], targetSum = 22
+ * 输出：[[5,4,11,2],[5,8,4,5]]
+ * 
+ * 示例 2：
+ * 输入：root = [1,2,3], targetSum = 5
+ * 输出：[]
+ * 
+ * 示例 3：
+ * 输入：root = [1,2], targetSum = 0
+ * 输出：[]
+ * 
+
+ * 提示：
+ * 树中节点总数在范围 [0, 5000] 内
+ */
+import java.util.ArrayList;
+import java.util.List;
+
+class Solution {
+    List<List<Integer>> ans = new ArrayList<>();
+    List<Integer> path = new ArrayList<>();
+
+    public List<List<Integer>> pathSum(TreeNode root, int targetSum) {
+        dfs(root, targetSum);
+        return ans;
+    }
+
+    public void dfs(TreeNode root, int targetSum) {
+        if (root == null)
+            return;
+        targetSum -= root.val;
+        path.add(root.val);
+        if (root.left == null && root.right == null) {
+            if (targetSum == 0) {
+                // 必须 new 一个新列表，否则存的是引用
+                ans.add(new ArrayList<>(path));
+            }
+        }
+        dfs(root.left, targetSum);
+        dfs(root.right, targetSum);
+        // 回溯：移除当前节点（关键修正：移除最后一个元素）
+        path.remove(path.size() - 1);
+    }
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
+
+### [226] 翻转二叉树
+```Java
+/*
+ * 给你一棵二叉树的根节点 root ，翻转这棵二叉树，并返回其根节点。
+ * 
+ * 示例 1：
+ * 输入：root = [4,2,7,1,3,6,9]
+ * 输出：[4,7,2,9,6,3,1]
+ * 
+ * 示例 2：
+ * 输入：root = [2,1,3]
+ * 输出：[2,3,1]
+ * 
+ * 示例 3：
+ * 输入：root = []
+ * 输出：[]
+ * 
+ * 提示：
+ * 树中节点数目范围在 [0, 100] 内
+ * -100 <= Node.val <= 100
+ */
+class Solution {
+    public TreeNode invertTree(TreeNode root) {
+        // 边界条件：空节点直接返回
+        if (root == null)
+            return null;
+        // 交换当前节点的左右子树
+        TreeNode tmp = root.left;
+        root.left = root.right;
+        root.right = tmp;
+        // 递归翻转左右子树
+        invertTree(root.left);
+        invertTree(root.right);
+        return root;
+    }
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
+
+
+### [543] 二叉树的直径
+```Java
+/*
+ * 给你一棵二叉树的根节点，返回该树的 直径 。
+ * 二叉树的 直径 是指树中任意两个节点之间最长路径的 长度 。
+ * 这条路径可能经过也可能不经过根节点 root 。
+ * 两节点之间路径的 长度 由它们之间边数表示。
+ * 
+ * 示例 1：
+ * 输入：root = [1,2,3,4,5]
+ * 输出：3
+ * 解释：3 ，取路径 [4,2,1,3] 或 [5,2,1,3] 的长度。
+ * 
+ * 示例 2：
+ * 输入：root = [1,2]
+ * 输出：1
+ * 
+ * 提示：
+ * 树中节点数目在范围 [1, 10^4] 内
+ * -100 <= Node.val <= 100
+ */
+class Solution {
+    int ans = 0;// 记录遍历过程中遇到的最大直径
+
+    public int diameterOfBinaryTree(TreeNode root) {
+        dfs(root);
+        return ans;
+    }
+
+    // 计算以 root 为根的子树的最大深度（节点数）
+    // 同时更新经过 root 的路径的最大直径
+    public int dfs(TreeNode root) {
+        if (root == null)
+            return 0;
+        // 递归计算左右子树的深度（节点数）
+        int L = dfs(root.left);
+        int R = dfs(root.right);
+        // 经过当前节点的最长路径的边数 = 左子树深度 + 右子树深度
+        ans = Math.max(ans, L + R);
+        // 返回当前子树的最大深度（节点数）
+        return Math.max(L, R) + 1;
+    }
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
+
+
+
+## 动态规划
+
+
+
