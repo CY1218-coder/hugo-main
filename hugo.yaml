@@ -2,6 +2,8 @@ baseurl: https://CY1218-coder.github.io
 languageCode: en-us
 theme: hugo-theme-stack
 paginate: 10
+# 从 git 提交历史读取每篇文章的最后修改时间（.Lastmod）
+enableGitInfo: true
 title: Example Site
 copyright: CY1218-coder
 
