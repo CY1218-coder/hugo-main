@@ -613,13 +613,194 @@ type 表示数据扫描类型，需要重点看。<br>
 
 
 
-### count(*)、count(1)
+### count函数
+按照性能排序：<br>
+　　count(*) = count(1) > count(主键字段) > count(字段)<br>
 
+#### count是什么
+count() 是一个聚合函数，函数的参数不仅可以是字段名，也可以是其他任意表达式，该函数作用是统计符合查询条件的记录中，函数指定的参数不为 NULL 的记录有多少个。<br>
+```sql
+-- count() 函数的参数是字段名
+select count(name) from t_order;
+```
+这条语句是统计 t_order 表中，name 字段不为 NULL 的记录 有多少个。如果某一条记录中的 name 字段的值为 NULL，则就不会被统计进去。<br>
+```sql
+-- count() 函数的参数是数字 1 这个表达式
+select count(1) from t_order;
+```
+这条语句是统计 t_order 表中，1 这个表达式不为 NULL 的记录 有多少个。<br>
+1 这个表达式就是单纯数字，它永远都不是 NULL，所以上面这条语句，其实是在统计表中有多少个记录。<br>
 
+#### count(字段) 执行过程
+count(字段) 的执行效率是最差的。<br>
+```sql
+-- name不是索引，普通字段
+select count(name) from t_order;
+```
+对于这个查询来说，会采用全表扫描的方式来计数，所以它的执行效率是比较差的。<br>
 
+#### count(主键字段) 执行过程
+ - 在通过 count 函数统计有多少个记录时，MySQL 的 server 层会维护一个名叫 count 的变量。<br>
+ - server 层会循环向 InnoDB 读取一条记录，如果 count 函数指定的参数不为 NULL，那么就会将变量 count 加 1，直到符合查询的全部记录被读完，就退出循环。最后将 count 变量的值发送给客户端。<br>
+ - InnoDB 是通过 B+ 树来保存记录的，根据索引的类型又分为聚簇索引和二级索引，它们区别在于，聚簇索引的叶子节点存放的是实际数据，而二级索引的叶子节点存放的是主键值，而不是实际数据。<br>
+```sql
+-- id 为主键值
+select count(id) from t_order;
+```
+ - 如果表里只有主键索引，没有二级索引时，那么，InnoDB 循环遍历聚簇索引，将读取到的记录返回给 server 层，然后读取记录中的 id 值，就会用 id 值判断是否为 NULL，如果不为 NULL，就将 count 变量加 1。<br>
+ - 但是，如果表里有二级索引时，InnoDB 循环遍历的对象就不是聚簇索引，而是二级索引。<br>
+ - 因为相同数量的二级索引记录比聚簇索引记录占用更少的存储空间，所以二级索引树比聚簇索引树小，这样遍历二级索引的 I/O 成本比遍历聚簇索引的 I/O 成本小，因此 优化器 优先选择的是二级索引。<br>
+
+#### count(1) 执行过程
+```sql
+select count(1) from t_order;
+```
+ - 如果表里只有主键索引，没有二级索引时。<br>
+ - 那么，InnoDB 循环遍历聚簇索引（主键索引），将读取到的记录返回给 server 层，但是不会读取记录中的任何字段的值，因为 count 函数的参数是 1，不是字段，所以不需要读取记录中的字段值。参数 1 很明显并不是 NULL，因此 server 层每从 InnoDB 读取到一条记录，就将 count 变量加 1。<br>
+ - 可以看到，count(1) 相比 count(主键字段) 少一个步骤，就是不需要读取记录中的字段值，所以通常会说 count(1) 执行效率会比 count(主键字段) 高一点。<br>
+ - 不过需要注意，上面这个结论只适用于 表里没有任何二级索引、只能扫聚簇索引 这种场景。如果表上存在二级索引，优化器会把 count(主键字段) 也改写成扫描 key_len 最小的二级索引，此时 count(1) 和 count(主键字段) 的执行过程完全一致，性能上没有差异。<br>
+ - 但是，如果表里有二级索引时，InnoDB 循环遍历的对象就是二级索引了。<br>
+
+#### count(*) 执行过程
+```sql
+count(*) 其实等于 count(0)
+使用 count(*)  时，MySQL 会将 * 参数转化为参数 0 来处理
+```
+所以，count(*) 执行过程跟 count(1) 执行过程基本一样的，性能没有什么差异。<br>
+而且 MySQL 会对 count(*)和 count(1) 有个优化，如果有多个二级索引的时候，优化器会使用 key_len 最小的二级索引进行扫描。<br>
+只有当没有二级索引的时候，才会采用主键索引来进行统计。<br>
+
+#### count(*) 的优化
+如果对一张大表经常用 count(*) 来做统计，其实是很不好的。<br>
+面对大表的记录统计，我们有没有什么其他更好的办法呢？<br>
+　　1、近似值：<br>
+　　如果你的业务对于统计个数不需要很精确，比如搜索引擎在搜索关键词的时候，给出的搜索结果条数是一个大概值。这时，我们就可以使用 show table status 或者 explain 命令来表进行估算。执行 explain 命令效率是很高的，因为它并不会真正的去查询。<br>
+　　2、额外表保存计数值：<br>
+　　如果是想精确的获取表的记录总数，我们可以将这个计数值保存到单独的一张计数表中。在新增和删除操作时，我们需要额外维护这个计数表。<br>
 
 
 ### 如何分页比较高效
+```sql
+-- id 主键
+-- user_name 非主键索引
+```
+![](20261123004.png)
+```sql
+-- 为了实现分页，容易联想到下面的sql语句
+select * from page order by id limit offset, size
+
+-- 一页有10条数据
+
+-- 第一页就是下面这样的sql语句
+select * from page order by id limit 0, 10
+
+-- 第一百页就是下面这样的sql语句
+select * from page order by id limit 990, 10
+
+-- 同样都是拿10条数据，查第一页和第一百页的查询速度是一样的吗？
+```
+
+
+#### 两种 limit 的执行过程
+上面的两种查询方式。对应 limit offset, size 和 limit size 两种方式。<br>
+而其实 limit size，相当于 limit 0, size。也就是从 0 开始取 size 条数据。<br>
+也就是说，两种方式的区别在于 offset 是否为 0。<br>
+
+limit sql的内部执行逻辑：<br>
+![](20261123005.png)
+mysql 内部分为 server 层和存储引擎层。一般情况下存储引擎都用 InnoDB。<br>
+server层有很多模块，其中需要关注的是执行器是用于跟存储引擎打交道的组件。<br>
+执行器可以通过调用存储引擎提供的接口，将一行行数据取出，当这些数据完全符合要求（比如满足其他where条件），则会放到结果集中，最后返回给调用mysql的客户端（go、java写的应用程序）。<br>
+
+
+#### 基于主键索引的 limit 执行过程
+```sql
+-- id 主键
+-- offset = 0
+select * from page order by id limit 0, 10
+```
+server 层会调用 InnoDB 的接口，在 InnoDB 里的主键索引中获取到第 0 到 10 条完整行数据，依次返回给 server 层，并放到 server 层的结果集中，返回给客户端。<br>
+```sql
+-- id 主键
+-- offset = 990
+select * from page order by id limit 990, 10
+```
+server 层会调用 InnoDB 的接口，由于这次的 offset = 990，会在 InnoDB 里的主键索引中获取到第 0 到（990 + 10）条完整行数据，返回给server层之后根据 offset 的值挨个抛弃，最后只留下最后面的 size 条，也就是 10 条数据，放到 server 层的结果集中，返回给客户端。
+可以看出，当 offset ≠ 0 时，server 层会从引擎层获取到很多无用的数据，从而耗费大量时间。<br>
+
+因此，mysql 查询中 limit 990,10 会比 limit 10 更慢。原因是 limit 990,10 会取出 990+10 条数据，并抛弃前 990 条。
+那这种情况有办法优化吗？<br>
+
+可以看出，当 offset ≠ 0 时，server 层会从引擎层获取到很多无用的数据，而当 select 后面是 * 时，就需要拷贝完整的行信息，拷贝完整数据跟只拷贝行数据里的其中一两个列字段耗时是不同的，这就让原本就耗时的操作变得更加耗时。<br>
+
+因为前面的 offset 条数据最后都是不要的，所以可以将 sql 语句修改成：
+```sql
+select * from page 
+where id >= (select id from page order by id limit 990, 1)
+order by id limit 10
+
+-- 这条 sql 语句，先执行子查询
+select id from page order by id limit 990, 1
+-- 这个操作，将在 InnoDB 中的主键索引中获取到 990+1 条数据
+-- 然后 server 层会抛弃前 990 条，只保留最后一条数据的id
+-- 不同的地方在于，在返回 server 层的过程中
+-- 只会拷贝数据行内的 id 这一列，而不会拷贝数据行的所有列
+
+-- 在拿到了上面的 id 之后，sql 就变成了
+select * from page where id >= (990) order by id limit 10
+```
+这样 InnoDB 再走一次主键索引，通过 B+ 树快速定位到 id = 990 的行数据，然后向后取 10 条数据。<br>
+
+
+#### 基于非主键索引的 limit 执行过程
+```sql
+-- user_name 非主键索引
+select * from page order by user_name limit 0, 10;
+```
+server 层会调用 InnoDB 的接口，在 InnoDB 里的非主键索引中获取到第 0 条数据对应的主键 id 后，回表到主键索引中找到对应的完整行数据，然后返回给 server 层，server 层将其放到结果集中，返回给客户端。<br>
+当 offset > 0 时，且 offset 的值较小时，逻辑也类似，区别在于，offset > 0 时会丢弃前面的 offset 条数据。<br>
+也就是说非主键索引的 limit 过程，比主键索引的 limit 过程，多了个回表的消耗。<br>
+
+但当 offset 变得非常大时，比如 600万，此时执行 explain。可以看到 type 那一栏显示的是 ALL，也就是全表扫描。
+这是因为 server 层的优化器，会在执行器执行 sql 语句前，判断下哪种执行计划的代价更小。
+很明显，优化器在看到非主键索引的 600万 次回表之后，摇了摇头，还不如全表一条条记录去判断算了，于是选择了全表扫描。
+因此，当 offset 过大时，非主键索引查询非常容易变成全表扫描。<br>
+
+这种情况也能通过一些方式去优化：<br>
+```sql
+select *
+from page t1, (select id from page order by user_name limit 6000000,100) t2
+where t1.id = t2.id;
+
+-- 子查询
+select id from page order by user_name limit 6000000, 100
+```
+通过子查询。先走 InnoDB 层的 user_name 非主键索引取出 id，因为只拿主键 id，不需要回表，所以这块性能会稍微快点，在返回 server 层之后，同样抛弃前 600w 条数据，保留最后的 100 个id。然后再用这 100 个 id 去跟 t1 表做 id 匹配，此时走的是主键索引，将匹配到的 100 条行数据返回。这样就绕开了之前的 600w 条数据的回表。<br>
+
+像这种，当 offset 变得超大时，比如到了百万千万的量级，问题就突然变得严肃了。
+这里就产生了个专门的术语，叫深度分页。
+
+
+---
+
+## 事务篇
+
+事务的四个特性
+
+脏读、不可重复读、幻读是什么
+
+事务的四个隔离级别
+
+什么是Read View，讲解一下它的结构
+
+Read View它是如何解决脏读、不可重复读、幻读问题的
+
+可重复读隔离级别解决幻读了吗
+
+可重复读隔离级别执行Update会发生什么
+
+
+
 
 
 

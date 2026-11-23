@@ -2159,6 +2159,84 @@ class TreeNode {
 ```
 
 
+### [102] 二叉树的层序遍历
+```Java
+/*
+ * 给你二叉树的根节点 root ，返回其节点值的 层序遍历 。 （即逐层地，从左到右访问所有节点）。
+ * 
+ * 示例 1：
+ * 输入：root = [3,9,20,null,null,15,7]
+ * 输出：[[3],[9,20],[15,7]]
+ * 
+ * 示例 2：
+ * 输入：root = [1]
+ * 输出：[[1]]
+ * 
+ * 示例 3：
+ * 输入：root = []
+ * 输出：[]
+ * 
+ * 提示：
+ * 树中节点数目在范围 [0, 2000] 内
+ * -1000 <= Node.val <= 1000
+ */
+import java.util.*;
+
+class Solution {
+    public List<List<Integer>> levelOrder(TreeNode root) {
+        // 保存最终结果：每一层对应一个 List
+        List<List<Integer>> ans = new ArrayList<>();
+        // 队列：用于 BFS
+        Queue<TreeNode> q = new LinkedList<>();
+        // 根节点入队
+        if (root != null) {
+            q.add(root);
+        }
+        // 队列不为空：有节点没有遍历
+        while (!q.isEmpty()) {
+            // 保存当前这一层的所有节点值
+            List<Integer> level = new ArrayList<>();
+            int len = q.size();
+            // 循环处理当前层的 len 个节点
+            while (len-- > 0) {
+                // 取出队首节点并且删除
+                TreeNode t = q.remove();
+                level.add(t.val);
+                if (t.left != null) {
+                    q.add(t.left);
+                }
+                if (t.right != null) {
+                    q.add(t.right);
+                }
+            }
+            // 把当前结果放进答案
+            ans.add(level);
+        }
+        return ans;
+    }
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
+
+
 
 ### [101] 对称二叉树
 ```Java
@@ -2358,6 +2436,68 @@ class TreeNode {
     }
 }
 ```
+
+
+### [98] 验证二叉搜索树
+```Java
+/*
+ * 给你一个二叉树的根节点 root ，判断其是否是一个有效的二叉搜索树。
+ * 有效 二叉搜索树定义如下：
+ * 节点的左子树只包含 严格小于 当前节点的数。
+ * 节点的右子树只包含 严格大于 当前节点的数。
+ * 所有左子树和右子树自身必须也是二叉搜索树。
+ * 
+ * 示例 1：
+ * 输入：root = [2,1,3]
+ * 输出：true
+ * 
+ * 示例 2：
+ * 输入：root = [5,1,4,null,null,3,6]
+ * 输出：false
+ * 解释：根节点的值是 5 ，但是右子节点的值是 4 。
+ * 
+ * 提示：
+ * 树中节点数目范围在[1, 10^4] 内
+ * -2^31 <= Node.val <= 2^31 - 1
+ */
+class Solution {
+    public boolean isValidBST(TreeNode root) {
+        return dfs(root, Long.MIN_VALUE, Long.MAX_VALUE);
+    }
+
+    public boolean dfs(TreeNode root, long minValue, long maxValue) {
+        if (root == null) {
+            return true;
+        }
+        int tmp = root.val;
+        if (tmp <= minValue || tmp >= maxValue) {
+            return false;
+        }
+        return dfs(root.left, minValue, tmp) && dfs(root.right, tmp, maxValue);
+    }
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
+
+
 
 ### [112] 路径总和
 ```Java
