@@ -2159,6 +2159,154 @@ class TreeNode {
 ```
 
 
+### [105] 从前序与中序遍历序列构造二叉树
+```Java
+/*
+ * 给定两个整数数组 preorder 和 inorder ，
+ * 其中 preorder 是二叉树的先序遍历， inorder 是同一棵树的中序遍历，
+ * 请构造二叉树并返回其根节点。
+ * 
+ * 示例 1:
+ * 输入: preorder = [3,9,20,15,7], inorder = [9,3,15,20,7]
+ * 输出: [3,9,20,null,null,15,7]
+ * 
+ * 示例 2:
+ * 输入: preorder = [-1], inorder = [-1]
+ * 输出: [-1]
+ * 
+ * 提示:
+ * 1 <= preorder.length <= 3000
+ * inorder.length == preorder.length
+ * -3000 <= preorder[i], inorder[i] <= 3000
+ * preorder 和 inorder 均 无重复 元素
+ * inorder 均出现在 preorder
+ * preorder 保证 为二叉树的前序遍历序列
+ * inorder 保证 为二叉树的中序遍历序列
+ */
+class Solution {
+
+    // 用哈希表快速查找根节点在中序遍历中的位置
+    HashMap<Integer, Integer> hashMap = new HashMap<>();
+
+    public TreeNode buildTree(int[] preorder, int[] inorder) {
+        for (int i = 0; i < inorder.length; i++) {
+            hashMap.put(inorder[i], i);
+        }
+        return build(preorder, 0, preorder.length - 1, inorder, 0, inorder.length - 1);
+    }
+
+    public TreeNode build(int[] preorder, int preL, int preR, int[] inorder, int inL, int inR) {
+        // 递归结束
+        if (preL > preR || inL > inR) {
+            return null;
+        }
+        // 前序遍历的第一个点就是根节点
+        TreeNode root = new TreeNode(preorder[preL]);
+        // 找根节点在中序遍历的位置
+        int pos = hashMap.get(root.val);
+        // 递归左右子树
+        root.left = build(preorder, preL + 1, preL + pos - inL, inorder, inL, pos - 1);
+        root.right = build(preorder, preL + pos - inL + 1, preR, inorder, pos + 1, inR);
+        return root;
+    }
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
+
+
+### [106] 从中序与后序遍历序列构造二叉树
+```Java
+/*
+ * 给定两个整数数组 inorder 和 postorder ，
+ * 其中 inorder 是二叉树的中序遍历， postorder 是同一棵树的后序遍历，
+ * 请你构造并返回这颗 二叉树 。
+ * 
+ * 示例 1:
+ * 输入：inorder = [9,3,15,20,7], postorder = [9,15,7,20,3]
+ * 输出：[3,9,20,null,null,15,7]
+ * 
+ * 示例 2:
+ * 输入：inorder = [-1], postorder = [-1]
+ * 输出：[-1]
+ * 
+ * 提示:
+ * 1 <= inorder.length <= 3000
+ * postorder.length == inorder.length
+ * -3000 <= inorder[i], postorder[i] <= 3000
+ * inorder 和 postorder 都由 不同 的值组成
+ * postorder 中每一个值都在 inorder 中
+ * inorder 保证是树的中序遍历
+ * postorder 保证是树的后序遍历
+ */
+import java.util.*;
+
+class Solution {
+
+    // 用哈希表快速查找根节点在中序遍历中的位置
+    HashMap<Integer, Integer> hashMap = new HashMap<>();
+
+    public TreeNode buildTree(int[] inorder, int[] postorder) {
+        for (int i = 0; i < inorder.length; i++) {
+            hashMap.put(inorder[i], i);
+        }
+        return build(inorder, 0, inorder.length - 1, postorder, 0, postorder.length - 1);
+    }
+
+    public TreeNode build(int[] inorder, int inL, int inR, int[] postorder, int postL, int postR) {
+        // 递归结束
+        if (inL > inR || postL > postR) {
+            return null;
+        }
+        // 后序遍历的最后一个点就是根节点
+        TreeNode root = new TreeNode(postorder[postR]);
+        // 找根节点在中序遍历的位置
+        int pos = hashMap.get(root.val);
+        // 递归左右子树
+        root.left = build(inorder, inL, pos - 1, postorder, postL, postL + pos - inL - 1);
+        root.right = build(inorder, pos + 1, inR, postorder, postL + pos - inL, postR - 1);
+        return root;
+    }
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
+
+
 ### [102] 二叉树的层序遍历
 ```Java
 /*
