@@ -2384,6 +2384,179 @@ class TreeNode {
 }
 ```
 
+### [199] 二叉树的右视图
+```Java
+/*
+ * 给定一个二叉树的 根节点 root，
+ * 想象自己站在它的右侧，按照从顶部到底部的顺序，返回从右侧所能看到的节点值。
+ * 
+ * 示例 1：
+ * 输入：root = [1,2,3,null,5,null,4]
+ * 输出：[1,3,4]
+ * 
+ * 示例 2：
+ * 输入：root = [1,2,3,4,null,null,null,5]
+ * 输出：[1,3,4,5]
+ * 
+ * 示例 3：
+ * 输入：root = [1,null,3]
+ * 输出：[1,3]
+ * 
+ * 示例 4：
+ * 输入：root = []
+ * 输出：[]
+ * 
+ * 提示:
+ * 二叉树的节点个数的范围是 [0,100]
+ * -100 <= Node.val <= 100 
+ */
+import java.util.*;
+
+class Solution {
+    public List<Integer> rightSideView(TreeNode root) {
+        List<Integer> ans = new ArrayList<>();
+        Queue<TreeNode> q = new LinkedList<>();
+        if (root == null) {
+            return ans;
+        }
+        q.add(root);
+        while (!q.isEmpty()) {
+            int len = q.size();
+            for (int i = 0; i < len; i++) {
+                TreeNode tmp = q.remove();
+                if (tmp.left != null) {
+                    q.add(tmp.left);
+                }
+                if (tmp.right != null) {
+                    q.add(tmp.right);
+                }
+                if (i == len - 1) {
+                    ans.add(tmp.val);
+                }
+            }
+        }
+        return ans;
+    }
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
+
+### [662] 二叉树最大宽度
+```Java
+/*
+ * 给你一棵二叉树的根节点 root ，返回树的 最大宽度 。
+ * 树的 最大宽度 是所有层中最大的 宽度 。
+ * 每一层的 宽度 被定义为该层最左和最右的非空节点（即，两个端点）之间的长度。
+ * 将这个二叉树视作与满二叉树结构相同，两端点间会出现一些延伸到这一层的 null 节点，
+ * 这些 null 节点也计入长度。
+ * 题目数据保证答案将会在  32 位 带符号整数范围内。
+ * 
+ * 示例 1：
+ * 输入：root = [1,3,2,5,3,null,9]
+ * 输出：4
+ * 解释：最大宽度出现在树的第 3 层，宽度为 4 (5,3,null,9) 。
+ * 
+ * 示例 2：
+ * 输入：root = [1,3,2,5,null,null,9,6,null,7]
+ * 输出：7
+ * 解释：最大宽度出现在树的第 4 层，宽度为 7 (6,null,null,null,null,null,7) 。
+ * 
+ * 示例 3：
+ * 输入：root = [1,3,2,5]
+ * 输出：2
+ * 解释：最大宽度出现在树的第 2 层，宽度为 2 (3,2) 。
+ * 
+ * 提示：
+ * 树中节点的数目范围是 [1, 3000]
+ * -100 <= Node.val <= 100
+ */
+class Solution {
+/*
+ * 对整个树进行层级遍历。遍历时，记录每一层所有结点的编号。
+ * 根结点编号为 1
+ * 某个结点的左儿子结点编号为 2*i
+ * 某个结点的右儿子结点编号为 2*i+1
+ * 在每一层开始时，把所有节点的编号都减去该层最左节点的编号，让每一层的最左节点编号从 0 开始
+ */
+
+    // 自定义一个内部类，用来存节点和它的编号
+    class NodeInfo {
+        TreeNode node;
+        int index;
+
+        NodeInfo(TreeNode node, int index) {
+            this.node = node;
+            this.index = index;
+        }
+    }
+
+    public int widthOfBinaryTree(TreeNode root) {
+        int ans = 0;
+        Queue<NodeInfo> q = new LinkedList<>();
+        q.add(new NodeInfo(root, 1));
+
+        while (!q.isEmpty()) {
+            int len = q.size();
+            // 当前层最左侧节点的编号
+            int leftIndex = q.peek().index;
+            int rightIndex = leftIndex;
+            for (int i = 0; i < len; i++) {
+                NodeInfo cur = q.remove();
+                // 将编号减去当前层最左侧编号，使其从0开始
+                int curIndex = cur.index - leftIndex;
+                // 更新最右侧编号
+                rightIndex = curIndex;
+                if (cur.node.left != null) {
+                    q.add(new NodeInfo(cur.node.left, curIndex * 2));
+                }
+                if (cur.node.right != null) {
+                    q.add(new NodeInfo(cur.node.right, curIndex * 2 + 1));
+                }
+            }
+            // 更新当前层的宽度
+            ans = Math.max(ans, rightIndex + 1);
+        }
+        return ans;
+    }
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
 
 
 ### [101] 对称二叉树
@@ -2476,31 +2649,41 @@ class TreeNode {
 }
 ```
 
-### [104] 二叉树的最大深度
+
+### [226] 翻转二叉树
 ```Java
 /*
- * 给定一个二叉树 root ，返回其最大深度。
- * 二叉树的 最大深度 是指从根节点到最远叶子节点的最长路径上的节点数。
+ * 给你一棵二叉树的根节点 root ，翻转这棵二叉树，并返回其根节点。
  * 
  * 示例 1：
- * 输入：root = [3,9,20,null,null,15,7]
- * 输出：3
+ * 输入：root = [4,2,7,1,3,6,9]
+ * 输出：[4,7,2,9,6,3,1]
  * 
  * 示例 2：
- * 输入：root = [1,null,2]
- * 输出：2
+ * 输入：root = [2,1,3]
+ * 输出：[2,3,1]
+ * 
+ * 示例 3：
+ * 输入：root = []
+ * 输出：[]
  * 
  * 提示：
- * 树中节点的数量在 [0, 10^4] 区间内。
+ * 树中节点数目范围在 [0, 100] 内
  * -100 <= Node.val <= 100
  */
 class Solution {
-    public int maxDepth(TreeNode root) {
+    public TreeNode invertTree(TreeNode root) {
+        // 边界条件：空节点直接返回
         if (root == null)
-            return 0;
-        int l = maxDepth(root.left);
-        int r = maxDepth(root.right);
-        return Math.max(l, r) + 1;
+            return null;
+        // 交换当前节点的左右子树
+        TreeNode tmp = root.left;
+        root.left = root.right;
+        root.right = tmp;
+        // 递归翻转左右子树
+        invertTree(root.left);
+        invertTree(root.right);
+        return root;
     }
 }
 
@@ -2523,6 +2706,8 @@ class TreeNode {
     }
 }
 ```
+
+
 
 
 ### [110] 平衡二叉树
@@ -2645,6 +2830,119 @@ class TreeNode {
 }
 ```
 
+### [958] 二叉树的完全性检验
+```Java
+/*
+ * 给你一棵二叉树的根节点 root ，请你判断这棵树是否是一棵 完全二叉树 。
+ * 在一棵 完全二叉树 中，除了最后一层外，所有层都被完全填满，并且最后一层中的所有节点都尽可能靠左。
+ * 最后一层（第 h 层）中可以包含 1 到 2^h 个节点。
+ * 
+ * 示例 1：
+ * 输入：root = [1,2,3,4,5,6]
+ * 输出：true
+ * 
+ * 示例 2：
+ * 输入：root = [1,2,3,4,5,null,7]
+ * 输出：false
+ * 
+ * 提示：
+ * 树中节点数目在范围 [1, 100] 内
+ * 1 <= Node.val <= 1000
+ */
+class Solution {
+    // 层序遍历：遍历到了一个空节点后，再遍历必须全是空节点
+    public boolean isCompleteTree(TreeNode root) {
+        Queue<TreeNode> q = new LinkedList<>();
+        q.add(root);
+        // 标记是否遇到了空节点
+        boolean hasNull = false;
+        while (!q.isEmpty()) {
+            TreeNode cur = q.remove();
+            // 判断是否为空节点
+            if (cur == null) {
+                hasNull = true;
+            } else {
+                // 已经遇见空节点并且当前节点非空
+                if (hasNull == true) {
+                    return false;
+                }
+                q.add(cur.left);
+                q.add(cur.right);
+            }
+        }
+        return true;
+    }
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
+
+
+
+### [104] 二叉树的最大深度
+```Java
+/*
+ * 给定一个二叉树 root ，返回其最大深度。
+ * 二叉树的 最大深度 是指从根节点到最远叶子节点的最长路径上的节点数。
+ * 
+ * 示例 1：
+ * 输入：root = [3,9,20,null,null,15,7]
+ * 输出：3
+ * 
+ * 示例 2：
+ * 输入：root = [1,null,2]
+ * 输出：2
+ * 
+ * 提示：
+ * 树中节点的数量在 [0, 10^4] 区间内。
+ * -100 <= Node.val <= 100
+ */
+class Solution {
+    public int maxDepth(TreeNode root) {
+        if (root == null)
+            return 0;
+        int l = maxDepth(root.left);
+        int r = maxDepth(root.right);
+        return Math.max(l, r) + 1;
+    }
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
 
 
 ### [112] 路径总和
@@ -2762,63 +3060,6 @@ class Solution {
         dfs(root.right, targetSum);
         // 回溯：移除当前节点（关键修正：移除最后一个元素）
         path.remove(path.size() - 1);
-    }
-}
-
-class TreeNode {
-    int val;
-    TreeNode left;
-    TreeNode right;
-
-    TreeNode() {
-    }
-
-    TreeNode(int val) {
-        this.val = val;
-    }
-
-    TreeNode(int val, TreeNode left, TreeNode right) {
-        this.val = val;
-        this.left = left;
-        this.right = right;
-    }
-}
-```
-
-### [226] 翻转二叉树
-```Java
-/*
- * 给你一棵二叉树的根节点 root ，翻转这棵二叉树，并返回其根节点。
- * 
- * 示例 1：
- * 输入：root = [4,2,7,1,3,6,9]
- * 输出：[4,7,2,9,6,3,1]
- * 
- * 示例 2：
- * 输入：root = [2,1,3]
- * 输出：[2,3,1]
- * 
- * 示例 3：
- * 输入：root = []
- * 输出：[]
- * 
- * 提示：
- * 树中节点数目范围在 [0, 100] 内
- * -100 <= Node.val <= 100
- */
-class Solution {
-    public TreeNode invertTree(TreeNode root) {
-        // 边界条件：空节点直接返回
-        if (root == null)
-            return null;
-        // 交换当前节点的左右子树
-        TreeNode tmp = root.left;
-        root.left = root.right;
-        root.right = tmp;
-        // 递归翻转左右子树
-        invertTree(root.left);
-        invertTree(root.right);
-        return root;
     }
 }
 
