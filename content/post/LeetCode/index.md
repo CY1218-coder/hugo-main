@@ -9,6 +9,73 @@ tags = []
 
 ## 排序
 
+### [88] 合并两个有序数组
+```Java
+/*
+ * 给你两个按 非递减顺序 排列的整数数组 nums1 和 nums2，另有两个整数 m 和 n ，分别表示 nums1 和 nums2 中的元素数目。
+ * 请你 合并 nums2 到 nums1 中，使合并后的数组同样按 非递减顺序 排列。
+ * 注意：最终，合并后数组不应由函数返回，而是存储在数组 nums1 中。
+ * 为了应对这种情况，nums1 的初始长度为 m + n，其中前 m 个元素表示应合并的元素，后 n 个元素为 0 ，应忽略。nums2 的长度为 n 。
+ * 
+ * 示例 1：
+ * 输入：nums1 = [1,2,3,0,0,0], m = 3, nums2 = [2,5,6], n = 3
+ * 输出：[1,2,2,3,5,6]
+ * 解释：需要合并 [1,2,3] 和 [2,5,6] 。
+ * 合并结果是 [1,2,2,3,5,6] ，其中斜体加粗标注的为 nums1 中的元素。
+ * 
+ * 示例 2：
+ * 输入：nums1 = [1], m = 1, nums2 = [], n = 0
+ * 输出：[1]
+ * 解释：需要合并 [1] 和 [] 。
+ * 合并结果是 [1] 。
+ * 
+ * 示例 3：
+ * 输入：nums1 = [0], m = 0, nums2 = [1], n = 1
+ * 输出：[1]
+ * 解释：需要合并的数组是 [] 和 [1] 。
+ * 合并结果是 [1] 。
+ * 注意，因为 m = 0 ，所以 nums1 中没有元素。nums1 中仅存的 0 仅仅是为了确保合并结果可以顺利存放到 nums1 中。
+ * 
+ * 提示：
+ * nums1.length == m + n
+ * nums2.length == n
+ * 0 <= m, n <= 200
+ * 1 <= m + n <= 200
+ * -10^9 <= nums1[i], nums2[j] <= 10^9
+ * 
+ * 进阶：你可以设计实现一个时间复杂度为 O(m + n) 的算法解决此问题吗？
+ */
+class Solution {
+    public void merge(int[] nums1, int m, int[] nums2, int n) {
+        // 从后向前遍历 : 防止数字被覆盖
+        int i = m - 1, j = n - 1, k = m + n - 1;
+        while (i >= 0 && j >= 0) {
+            if (nums1[i] >= nums2[j]) {
+                nums1[k] = nums1[i];
+                i--;
+            }
+            else {
+                nums1[k] = nums2[j];
+                j--;
+            }
+            k--;
+        }
+        // 处理剩余数组
+        while (i >= 0) {
+            nums1[k] = nums1[i];
+            i--;
+            k--;
+        }
+        while (j >= 0) {
+            nums1[k] = nums2[j];
+            j--;
+            k--;
+        }
+        return;
+    }
+}
+```
+
 ### [912] 排序数组
 ```Java
 /*
@@ -282,49 +349,6 @@ class Solution {
 }
 ```
 
-### [162] 寻找峰值
-```Java
-/*
- * 峰值元素是指其值严格大于左右相邻值的元素。
- * 给你一个整数数组 nums，找到峰值元素并返回其索引。
- * 数组可能包含多个峰值，在这种情况下，返回 任何一个峰值 所在位置即可。
- * 你可以假设 nums[-1] = nums[n] = -∞ 。
- * 你必须实现时间复杂度为 O(log n) 的算法来解决此问题。
- * 
- * 示例 1：
- * 输入：nums = [1,2,3,1]
- * 输出：2
- * 解释：3 是峰值元素，你的函数应该返回其索引 2。
- * 
- * 示例 2：
- * 输入：nums = [1,2,1,3,5,6,4]
- * 输出：1 或 5 
- * 解释：你的函数可以返回索引 1，其峰值元素为 2；
- * 或者返回索引 5， 其峰值元素为 6。
- * 
- * 提示：
- * 1 <= nums.length <= 1000
- * -2^31 <= nums[i] <= 2^31 - 1
- * 对于所有有效的 i 都有 nums[i] != nums[i + 1]
- */
-class Solution {
-    public int findPeakElement(int[] nums) {
-        // 对于所有有效的 i 都有 nums[i] != nums[i + 1]
-        // 如果 i<n−1 且 nums[i]<nums[i+1]，那么[i+1,n−1]中至少存在一个峰值
-        // 如果 i<n−1 且 nums[i]>nums[i+1]，那么[0,i]中至少存在一个峰值
-        int L = 0;
-        int R = nums.length - 1;
-        while (L < R) {
-            int mid = L + R >> 1;
-            if (nums[mid] < nums[mid + 1])
-                L = mid + 1;
-            else
-                R = mid;
-        }
-        return L;
-    }
-}
-```
 
 ### [240] 搜索二维矩阵 II
 ```Java
@@ -377,6 +401,50 @@ class Solution {
 ```
 
 
+### [162] 寻找峰值
+```Java
+/*
+ * 峰值元素是指其值严格大于左右相邻值的元素。
+ * 给你一个整数数组 nums，找到峰值元素并返回其索引。
+ * 数组可能包含多个峰值，在这种情况下，返回 任何一个峰值 所在位置即可。
+ * 你可以假设 nums[-1] = nums[n] = -∞ 。
+ * 你必须实现时间复杂度为 O(log n) 的算法来解决此问题。
+ * 
+ * 示例 1：
+ * 输入：nums = [1,2,3,1]
+ * 输出：2
+ * 解释：3 是峰值元素，你的函数应该返回其索引 2。
+ * 
+ * 示例 2：
+ * 输入：nums = [1,2,1,3,5,6,4]
+ * 输出：1 或 5 
+ * 解释：你的函数可以返回索引 1，其峰值元素为 2；
+ * 或者返回索引 5， 其峰值元素为 6。
+ * 
+ * 提示：
+ * 1 <= nums.length <= 1000
+ * -2^31 <= nums[i] <= 2^31 - 1
+ * 对于所有有效的 i 都有 nums[i] != nums[i + 1]
+ */
+class Solution {
+    public int findPeakElement(int[] nums) {
+        // 对于所有有效的 i 都有 nums[i] != nums[i + 1]
+        // 如果 i<n−1 且 nums[i]<nums[i+1]，那么[i+1,n−1]中至少存在一个峰值
+        // 如果 i<n−1 且 nums[i]>nums[i+1]，那么[0,i]中至少存在一个峰值
+        int L = 0;
+        int R = nums.length - 1;
+        while (L < R) {
+            int mid = L + R >> 1;
+            if (nums[mid] < nums[mid + 1])
+                L = mid + 1;
+            else
+                R = mid;
+        }
+        return L;
+    }
+}
+```
+
 
 ### [704] 二分查找
 ```Java
@@ -422,9 +490,1253 @@ class Solution {
 
 ## 哈希
 
+### [1] 两数之和
+```Java
+/*
+ * 给定一个整数数组 nums 和一个整数目标值 target，请你在该数组中找出 和为目标值 target  的那 两个 整数，并返回它们的数组下标。
+ * 你可以假设每种输入只会对应一个答案，并且你不能使用两次相同的元素。
+ * 你可以按任意顺序返回答案。
+ * 
+ * 示例 1：
+ * 输入：nums = [2,7,11,15], target = 9
+ * 输出：[0,1]
+ * 解释：因为 nums[0] + nums[1] == 9 ，返回 [0, 1] 。
+ * 
+ * 示例 2：
+ * 输入：nums = [3,2,4], target = 6
+ * 输出：[1,2]
+ * 
+ * 示例 3：
+ * 输入：nums = [3,3], target = 6
+ * 输出：[0,1]
+ * 
+ * 提示：
+ * 2 <= nums.length <= 10^4
+ * -10^9 <= nums[i] <= 10^9
+ * -10^9 <= target <= 10^9
+ * 只会存在一个有效答案
+ * 
+ * 进阶：你可以想出一个时间复杂度小于 O(n^2) 的算法吗？
+ */
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        int[] ans = new int[2];
+        HashMap<Integer, Integer> hashMap = new HashMap<>();
+        for (int i = 0; i < nums.length; i++) {
+            int temp=target-nums[i];
+            if(hashMap.containsKey(temp)){
+                ans[0]=i;
+                ans[1]=hashMap.get(temp);
+                break;
+            }
+            hashMap.put(nums[i], i);
+        }
+        return ans;
+    }
+}
+```
+
+
+
+
+### [3] 无重复字符的最长子串
+```Java
+/*
+ * 给定一个字符串 s ，请你找出其中不含有重复字符的 最长 子串 的长度。
+ * 
+ * 示例 1:
+ * 输入: s = "abcabcbb"
+ * 输出: 3 
+ * 解释: 因为无重复字符的最长子串是 "abc"，所以其长度为 3。注意 "bca" 和 "cab" 也是正确答案。
+ * 
+ * 示例 2:
+ * 输入: s = "bbbbb"
+ * 输出: 1
+ * 解释: 因为无重复字符的最长子串是 "b"，所以其长度为 1。
+ * 
+ * 示例 3:
+ * 输入: s = "pwwkew"
+ * 输出: 3
+ * 解释: 因为无重复字符的最长子串是 "wke"，所以其长度为 3。
+ * 请注意，你的答案必须是 子串 的长度，"pwke" 是一个子序列，不是子串。
+ * 
+ * 提示：
+ * 0 <= s.length <= 10^5
+ * s 由英文字母、数字、符号和空格组成
+ */
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        int ans = 0;
+        HashMap<Character, Integer> hashmap = new HashMap<>();
+        // 右指针遍历
+        for (int i = 0, j = 0; i < s.length(); i++) {
+            // 更新hashmap
+            if (hashmap.containsKey(s.charAt(i))) {
+                hashmap.put(s.charAt(i), hashmap.get(s.charAt(i)) + 1);
+            } else {
+                hashmap.put(s.charAt(i), 1);
+            }
+            // 新加入的字母重复了
+            while (hashmap.get(s.charAt(i)) > 1) {
+                // 更新hashmap
+                hashmap.put(s.charAt(j), hashmap.get(s.charAt(j)) - 1);
+                // 更新左指针
+                j++;
+            }
+            // 更新答案
+            ans = Math.max(ans, i - j + 1);
+        }
+        return ans;
+    }
+}
+```
+
+
+## 递归
+
+### [70] 爬楼梯
+```Java
+/*
+ * 假设你正在爬楼梯。需要 n 阶你才能到达楼顶。
+ * 每次你可以爬 1 或 2 个台阶。你有多少种不同的方法可以爬到楼顶呢？
+ * 
+ * 示例 1：
+ * 输入：n = 2
+ * 输出：2
+ * 解释：有两种方法可以爬到楼顶。
+ * 1. 1 阶 + 1 阶
+ * 2. 2 阶
+ * 
+ * 示例 2：
+ * 输入：n = 3
+ * 输出：3
+ * 解释：有三种方法可以爬到楼顶。
+ * 1. 1 阶 + 1 阶 + 1 阶
+ * 2. 1 阶 + 2 阶
+ * 3. 2 阶 + 1 阶
+ * 
+ * 提示：
+ * 1 <= n <= 45
+ */
+class Solution {
+    int[] arr = new int[46];
+
+    public int climbStairs(int n) {
+        arr[1] = 1;
+        arr[2] = 2;
+        for (int i = 3; i <= n; i++) {
+            arr[i] = arr[i - 1] + arr[i - 2];
+        }
+        return arr[n];
+    }
+}
+```
+
+### [377] 组合总和 Ⅳ
+```Java
+/*
+ * 给你一个由 不同 整数组成的数组 nums ，和一个目标整数 target 。
+ * 请你从 nums 中找出并返回总和为 target 的元素组合的个数。
+ * 题目数据保证答案符合 32 位整数范围。
+ * 
+ * 示例 1：
+ * 输入：nums = [1,2,3], target = 4
+ * 输出：7
+ * 解释：
+ * 所有可能的组合为：
+ * (1, 1, 1, 1)
+ * (1, 1, 2)
+ * (1, 2, 1)
+ * (1, 3)
+ * (2, 1, 1)
+ * (2, 2)
+ * (3, 1)
+ * 请注意，顺序不同的序列被视作不同的组合。
+ * 
+ * 示例 2：
+ * 输入：nums = [9], target = 3
+ * 输出：0
+ * 
+ * 提示：
+ * 1 <= nums.length <= 200
+ * 1 <= nums[i] <= 1000
+ * nums 中的所有元素 互不相同
+ * 1 <= target <= 1000
+ * 
+ * 进阶：如果给定的数组中含有负数会发生什么？问题会产生何种变化？如果允许负数出现，需要向题目中添加哪些限制条件？
+ */
+class Solution {
+    public int combinationSum4(int[] nums, int m) {
+        int[] f = new int[m + 1];
+        // f[i]：i 的所有划分方案的集合
+        // 属性：集合的个数
+        f[0] = 1; // 空集算一种方案
+        for (int i = 1; i <= m; i++) {
+            for (int j = 0; j < nums.length; j++) {
+                if (i - nums[j] >= 0) {
+                    f[i] += f[i - nums[j]];
+                }
+            }
+        }
+        return f[m];
+    }
+}
+```
+
+
+
+
+## 搜索
+
+### [22] 括号生成
+```Java
+/*
+ * 数字 n 代表生成括号的对数，请你设计一个函数，用于能够生成所有可能的并且 有效的 括号组合。
+ * 
+ * 示例 1：
+ * 输入：n = 3
+ * 输出：["((()))","(()())","(())()","()(())","()()()"]
+ * 
+ * 示例 2：
+ * 输入：n = 1
+ * 输出：["()"]
+ * 
+ * 提示：
+ * 1 <= n <= 8
+ */
+class Solution {
+    // 括号序列合法的充分必要条件（一种）
+    // 1.任意前缀中左括号的数量大于等于右括号数量。
+    // 2.左括号数量等于右括号数量。
+    public List<String> ans = new ArrayList<>();
+
+    public List<String> generateParenthesis(int n) {
+        dfs(0, 0, n, "");
+        return ans;
+    }
+
+    public void dfs(int cntL, int cntR, int n, String tmp) {
+        if (cntL == n && cntR == n) {
+            ans.add(tmp);
+            return;
+        }
+        if (cntL < n) {
+            dfs(cntL + 1, cntR, n, tmp + "(");
+        }
+        if (cntR < n && cntL > cntR) {
+            dfs(cntL, cntR + 1, n, tmp + ")");
+        }
+    }
+}
+```
+
+
+### [39] 组合总和
+```Java
+/*
+ * 给你一个 无重复元素 的整数数组 candidates 和一个目标整数 target ，
+ * 找出 candidates 中可以使数字和为目标数 target 的 所有 不同组合 ，并以列表形式返回。
+ * 你可以按 任意顺序 返回这些组合。
+ * candidates 中的 同一个 数字可以 无限制重复被选取 。
+ * 如果至少一个数字的被选数量不同，则两种组合是不同的。 
+ * 对于给定的输入，保证和为 target 的不同组合数少于 150 个。
+ * 
+ * 示例 1：
+ * 输入：candidates = [2,3,6,7], target = 7
+ * 输出：[[2,2,3],[7]]
+ * 解释：
+ * 2 和 3 可以形成一组候选，2 + 2 + 3 = 7 。注意 2 可以使用多次。
+ * 7 也是一个候选， 7 = 7 。
+ * 仅有这两种组合。
+ * 
+ * 示例 2：
+ * 输入: candidates = [2,3,5], target = 8
+ * 输出: [[2,2,2,2],[2,3,3],[3,5]]
+ * 
+ * 示例 3：
+ * 输入: candidates = [2], target = 1
+ * 输出: []
+ * 
+ * 提示：
+ * 1 <= candidates.length <= 30
+ * 2 <= candidates[i] <= 40
+ * candidates 的所有元素 互不相同
+ * 1 <= target <= 40
+ */
+class Solution {
+    List<List<Integer>> ans = new ArrayList<>();
+    List<Integer> tmp = new ArrayList<>();
+
+    public List<List<Integer>> combinationSum(int[] candidates, int target) {
+        dfs(candidates, 0, target);
+        return ans;
+    }
+
+    void dfs(int[] nums, int cnt, int target) {
+        // 所有数字都处理完了
+        if (cnt == nums.length) {
+            if (target == 0) {
+                // 必须拷贝，不能直接存引用
+                ans.add(new ArrayList<>(tmp));
+            }
+            return;
+        }
+
+        int num = nums[cnt];
+
+        // 枚举当前数字选 i 个
+        for (int i = 0; i * num <= target; i++) {
+            // 选 i 个，就添加 i 次
+            for (int j = 0; j < i; j++) {
+                tmp.add(num);
+            }
+
+            // 递归处理下一个数字
+            dfs(nums, cnt + 1, target - i * num);
+
+            // 撤销：删掉刚加的 i 个
+            for (int j = 0; j < i; j++) {
+                tmp.remove(tmp.size() - 1);
+            }
+        }
+    }
+}
+```
+
+
+### [40] 组合总和 II
+```Java
+/*
+ * 给定一个候选人编号的集合 candidates 和一个目标数 target ，找出 candidates 中所有可以使数字和为 target 的组合。
+ * candidates 中的每个数字在每个组合中只能使用 一次 。
+ * 注意：解集不能包含重复的组合。 
+ * 
+ * 示例 1:
+ * 输入: candidates = [10,1,2,7,6,1,5], target = 8,
+ * 输出:
+ * [
+ * [1,1,6],
+ * [1,2,5],
+ * [1,7],
+ * [2,6]
+ * ]
+ * 
+ * 示例 2:
+ * 输入: candidates = [2,5,2,1,2], target = 5,
+ * 输出:
+ * [
+ * [1,2,2],
+ * [5]
+ * ]
+ * 
+ * 提示:
+ * 1 <= candidates.length <= 100
+ * 1 <= candidates[i] <= 50
+ * 1 <= target <= 30
+ */
+class Solution {
+    List<List<Integer>> ans = new ArrayList<>();
+    List<Integer> tmp = new ArrayList<>();
+
+    public List<List<Integer>> combinationSum2(int[] candidates, int target) {
+        // 排序
+        Arrays.sort(candidates);
+        dfs(candidates, 0, target);
+        return ans;
+    }
+
+    void dfs(int[] nums, int cnt, int target) {
+        // 所有数字都处理完了
+        if (cnt == nums.length) {
+            if (target == 0) {
+                // 必须拷贝，不能直接存引用
+                ans.add(new ArrayList<>(tmp));
+            }
+            return;
+        }
+
+        int num = nums[cnt];
+
+        // 统计当前这个相同数字一共有多少个
+        int count = 1;
+        while (cnt + count < nums.length && nums[cnt + count] == num) {
+            count++;
+        }
+
+        // 枚举当前数字选 i 个
+        for (int i = 0; i <= count && i * num <= target; i++) {
+            // 选 i 个，就添加 i 次
+            for (int j = 0; j < i; j++) {
+                tmp.add(num);
+            }
+
+            // 递归处理下一个数字
+            dfs(nums, cnt + count, target - i * num);
+
+            // 撤销：删掉刚加的 i 个
+            for (int j = 0; j < i; j++) {
+                tmp.remove(tmp.size() - 1);
+            }
+        }
+    }
+}
+```
+
+### [216] 组合总和 III
+```Java
+/*
+ * 找出所有相加之和为 n 的 k 个数的组合，且满足下列条件：
+ * 只使用数字1到9
+ * 每个数字 最多使用一次 
+ * 返回 所有可能的有效组合的列表 。该列表不能包含相同的组合两次，组合可以以任何顺序返回。
+ * 
+ * 示例 1:
+ * 输入: k = 3, n = 7
+ * 输出: [[1,2,4]]
+ * 解释:
+ * 1 + 2 + 4 = 7
+ * 没有其他符合的组合了。
+ * 
+ * 示例 2:
+ * 输入: k = 3, n = 9
+ * 输出: [[1,2,6], [1,3,5], [2,3,4]]
+ * 解释:
+ * 1 + 2 + 6 = 9
+ * 1 + 3 + 5 = 9
+ * 2 + 3 + 4 = 9
+ * 没有其他符合的组合了。
+ * 
+ * 示例 3:
+ * 输入: k = 4, n = 1
+ * 输出: []
+ * 解释: 不存在有效的组合。
+ * 在[1,9]范围内使用4个不同的数字，我们可以得到的最小和是1+2+3+4 = 10，因为10 > 1，没有有效的组合。
+ * 
+ * 提示:
+ * 2 <= k <= 9
+ * 1 <= n <= 60
+ */
+class Solution {
+    List<List<Integer>> ans = new ArrayList<>();
+    List<Integer> tmp = new ArrayList<>();
+
+    public List<List<Integer>> combinationSum3(int k, int target) {
+        dfs(1, target, k);
+        return ans;
+    }
+
+    void dfs(int num, int target, int k) {
+        if (num > 9) {
+            if (target == 0 && k == 0) {
+                ans.add(new ArrayList<>(tmp));
+            }
+            return;
+        }
+        // 不选
+        dfs(num + 1, target, k);
+        // 选一个
+        tmp.add(num);
+        dfs(num + 1, target - num, k - 1);
+        tmp.removeLast();
+    }
+}
+```
+
+
+### [200] 岛屿数量
+```Java
+/*
+ * 给你一个由 '1'（陆地）和 '0'（水）组成的的二维网格，请你计算网格中岛屿的数量。
+ * 岛屿总是被水包围，并且每座岛屿只能由水平方向和/或竖直方向上相邻的陆地连接形成。
+ * 此外，你可以假设该网格的四条边均被水包围。
+ * 
+ * 示例 1：
+ * 输入：grid = [
+ * ['1','1','1','1','0'],
+ * ['1','1','0','1','0'],
+ * ['1','1','0','0','0'],
+ * ['0','0','0','0','0']
+ * ]
+ * 输出：1
+ * 
+ * 示例 2：
+ * 输入：grid = [
+ * ['1','1','0','0','0'],
+ * ['1','1','0','0','0'],
+ * ['0','0','1','0','0'],
+ * ['0','0','0','1','1']
+ * ]
+ * 输出：3
+ * 
+ * 提示：
+ * m == grid.length
+ * n == grid[i].length
+ * 1 <= m, n <= 300
+ * grid[i][j] 的值为 '0' 或 '1'
+ */
+class Solution {
+    // 四个方向
+    int dx[] = { -1, 0, 1, 0 };
+    int dy[] = { 0, -1, 0, 1 };
+    // 核心函数
+    public int numIslands(char[][] grid) {
+        int ans = 0;
+        for (int i = 0; i < grid.length; i++) {
+            for (int j = 0; j < grid[i].length; j++) {
+                // 遇到 '1' 进行dfs , 并更新答案
+                if (grid[i][j] == '1') {
+                    dfs(i, j, grid);
+                    ans++;
+                }
+            }
+        }
+        return ans;
+    }
+    // dfs
+    public void dfs(int x, int y, char[][] grid) {
+        // 更新地图
+        grid[x][y] = 0;
+        // 遍历四个方向
+        for (int i = 0; i < 4; i++) {
+            int a = x + dx[i];
+            int b = y + dy[i];
+            // 不能越界 并且 当前是'1' , 进行dfs
+            if (a >= 0 && a < grid.length && b >= 0 && b < grid[0].length && grid[a][b] == '1') {
+                dfs(a, b, grid);
+            }
+        }
+        return;
+    }
+}
+```
+
+### [695] 岛屿的最大面积
+```Java
+/*
+ * 给你一个大小为 m x n 的二进制矩阵 grid 。
+ * 岛屿 是由一些相邻的 1 (代表土地) 构成的组合，这里的「相邻」要求两个 1 必须在 水平或者竖直的四个方向上 相邻。
+ * 你可以假设 grid的四个边缘都被 0（代表水）包围着。
+ * 岛屿的面积是岛上值为 1 的单元格的数目。
+ * 计算并返回 grid 中最大的岛屿面积。如果没有岛屿，则返回面积为 0 。
+ * 
+ * 示例 1：
+ * 输入：grid =
+ * [[0,0,1,0,0,0,0,1,0,0,0,0,0],[0,0,0,0,0,0,0,1,1,1,0,0,0],[0,1,1,0,1,0,0,0,0,0,0,0,0],[0,1,0,0,1,1,0,0,1,0,1,0,0],[0,1,0,0,1,1,0,0,1,1,1,0,0],[0,0,0,0,0,0,0,0,0,0,1,0,0],[0,0,0,0,0,0,0,1,1,1,0,0,0],[0,0,0,0,0,0,0,1,1,0,0,0,0]]
+ * 输出：6
+ * 解释：答案不应该是 11 ，因为岛屿只能包含水平或垂直这四个方向上的 1 。
+ * 
+ * 示例 2：
+ * 输入：grid = [[0,0,0,0,0,0,0,0]]
+ * 输出：0
+ * 
+ * 提示：
+ * m == grid.length
+ * n == grid[i].length
+ * 1 <= m, n <= 50
+ * grid[i][j] 为 0 或 1
+ */
+class Solution {
+    int[] dx = { 0, 0, 1, -1 };
+    int[] dy = { 1, -1, 0, 0 };
+    int m = 0;
+    int n = 0;
+
+    public int maxAreaOfIsland(int[][] grid) {
+        m = grid.length;
+        n = grid[0].length;
+        int ans = 0;
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                if (grid[i][j] == 1) {
+                    int tmp = dfs(i, j, grid);
+                    ans = Math.max(ans, tmp);
+                }
+            }
+        }
+        return ans;
+    }
+
+    public int dfs(int x, int y, int[][] grid) {
+        int cnt = 1;
+        grid[x][y] = 0;
+        for (int i = 0; i < 4; i++) {
+            int xx = x + dx[i];
+            int yy = y + dy[i];
+            if (xx >= 0 && xx < m && yy >= 0 && yy < n) {
+                if (grid[xx][yy] == 1) {
+                    cnt += dfs(xx, yy, grid);
+                }
+            }
+        }
+        return cnt;
+    }
+}
+```
+
+
+
+
+## 模拟
+
+### [2] 两数相加
+```Java
+/*
+ * 给你两个 非空 的链表，表示两个非负的整数。
+ * 它们每位数字都是按照 逆序 的方式存储的，并且每个节点只能存储 一位 数字。
+ * 请你将两个数相加，并以相同形式返回一个表示和的链表。
+ * 你可以假设除了数字 0 之外，这两个数都不会以 0 开头。
+ * 
+ * 示例 1：
+ * 输入：l1 = [2,4,3], l2 = [5,6,4]
+ * 输出：[7,0,8]
+ * 解释：342 + 465 = 807.
+ * 
+ * 示例 2：
+ * 输入：l1 = [0], l2 = [0]
+ * 输出：[0]
+ * 
+ * 示例 3：
+ * 输入：l1 = [9,9,9,9,9,9,9], l2 = [9,9,9,9]
+ * 输出：[8,9,9,9,0,0,0,1]
+ * 
+ * 提示：
+ * 每个链表中的节点数在范围 [1, 100] 内
+ * 0 <= Node.val <= 9
+ * 题目数据保证列表表示的数字不含前导零
+ */
+class Solution {
+    public ListNode addTwoNumbers(ListNode l1, ListNode l2) {
+        ListNode dummy = new ListNode(-1);
+        ListNode cur = dummy;
+        int t = 0;
+        while (l1 != null || l2 != null || t != 0) {
+            if (l1 != null) {
+                t += l1.val;
+                l1 = l1.next;
+            }
+            if (l2 != null) {
+                t += l2.val;
+                l2 = l2.next;
+            }
+            cur.next = new ListNode(t % 10);
+            cur = cur.next;
+            t /= 10;
+        }
+        return dummy.next;
+    }
+}
+
+class ListNode {
+    int val;
+    ListNode next;
+
+    ListNode() {
+    }
+
+    ListNode(int val) {
+        this.val = val;
+    }
+
+    ListNode(int val, ListNode next) {
+        this.val = val;
+        this.next = next;
+    }
+}
+```
+
+
+### [5] 最长回文子串
+```Java
+/*
+ * 给你一个字符串 s，找到 s 中最长的 回文 子串。
+ * 
+ * 示例 1：
+ * 输入：s = "babad"
+ * 输出："bab"
+ * 解释："aba" 同样是符合题意的答案。
+ * 
+ * 示例 2：
+ * 输入：s = "cbbd"
+ * 输出："bb"
+ * 
+ * 提示：
+ * 1 <= s.length <= 1000
+ * s 仅由数字和英文字母组成
+ */
+class Solution {
+    public String longestPalindrome(String s) {
+        String ans = new String();
+        // 枚举：以字符串的每个点为中心
+        for (int i = 0; i < s.length(); i++) {
+            // 最终答案（回文串）的长度只可能有两种:
+            // 要么是奇数（L=i-1 R=i+1）；要么是偶数（L=i R=i+1）
+            // 奇数
+            int L = i - 1;
+            int R = i + 1;
+            while (L >= 0 && R < s.length() && s.charAt(L) == s.charAt(R)) {
+                L--;
+                R++;
+            }
+            // substring左闭右开：[beginIndex, endIndex)
+            String tmp = s.substring(L + 1, R);
+            if (ans.length() < tmp.length()) {
+                ans = tmp;
+            }
+            // 偶数
+            L = i;
+            R = i + 1;
+            while (L >= 0 && R < s.length() && s.charAt(L) == s.charAt(R)) {
+                L--;
+                R++;
+            }
+            tmp = s.substring(L + 1, R);
+            if (ans.length() < tmp.length()) {
+                ans = tmp;
+            }
+        }
+        return ans;
+    }
+}
+```
+
+
+
+### [8] 字符串转换整数 (atoi)
+```Java
+/*
+ * 请你来实现一个 myAtoi(string s) 函数，使其能将字符串转换成一个 32 位有符号整数。
+ * 函数 myAtoi(string s) 的算法如下：
+ * 
+ * 空格：读入字符串并丢弃无用的前导空格（" "）
+ * 符号：检查下一个字符（假设还未到字符末尾）为 '-' 还是 '+'。如果两者都不存在，则假定结果为正。
+ * 转换：通过跳过前置零来读取该整数，直到遇到非数字字符或到达字符串的结尾。如果没有读取数字，则结果为0。
+ * 舍入：如果整数数超过 32 位有符号整数范围 [−2^31,  2^31 − 1] ，需要截断这个整数，使其保持在这个范围内。具体来说，小于 −2^31
+ * 的整数应该被舍入为 −2^31 ，大于 2^31 − 1 的整数应该被舍入为 2^31 − 1 。
+ * 返回整数作为最终结果。
+ * 
+ * 示例 1：
+ * 输入：s = "42"
+ * 输出：42
+ * 解释：加粗的字符串为已经读入的字符，插入符号是当前读取的字符。
+ * 带下划线线的字符是所读的内容，插入符号是当前读入位置。
+ * 第 1 步："42"（当前没有读入字符，因为没有前导空格）
+ * ⁠        ^
+ * 第 2 步："42"（当前没有读入字符，因为这里不存在 '-' 或者 '+'）
+ * ⁠        ^
+ * 第 3 步："42"（读入 "42"）
+ * ⁠          ^
+ * 
+ * 示例 2：
+ * 输入：s = " -042"
+ * 输出：-42
+ * 解释：
+ * 第 1 步："   -042"（读入前导空格，但忽视掉）
+ * ⁠           ^
+ * 第 2 步："   -042"（读入 '-' 字符，所以结果应该是负数）
+ * ⁠            ^
+ * 第 3 步："   -042"（读入 "042"，在结果中忽略前导零）
+ * ⁠              ^
+ * 
+ * 示例 3：
+ * 输入：s = "1337c0d3"
+ * 输出：1337
+ * 解释：
+ * 第 1 步："1337c0d3"（当前没有读入字符，因为没有前导空格）
+ * ⁠        ^
+ * 第 2 步："1337c0d3"（当前没有读入字符，因为这里不存在 '-' 或者 '+'）
+ * ⁠        ^
+ * 第 3 步："1337c0d3"（读入 "1337"；由于下一个字符不是一个数字，所以读入停止）
+ * ⁠            ^
+ * 
+ * 示例 4：
+ * 输入：s = "0-1"
+ * 输出：0
+ * 解释：
+ * 第 1 步："0-1" (当前没有读入字符，因为没有前导空格)
+ * ⁠        ^
+ * 第 2 步："0-1" (当前没有读入字符，因为这里不存在 '-' 或者 '+')
+ * ⁠        ^
+ * 第 3 步："0-1" (读入 "0"；由于下一个字符不是一个数字，所以读入停止)
+ * ⁠         ^
+ * 
+ * 示例 5：
+ * 输入：s = "words and 987"
+ * 输出：0
+ * 解释：
+ * 读取在第一个非数字字符“w”处停止。
+ * 
+ * 提示：
+ * 0 <= s.length <= 200
+ * s 由英文字母（大写和小写）、数字（0-9）、' '、'+'、'-' 和 '.' 组成
+ */
+class Solution {
+    // Java 中，int 是 32位有符号二进制补码整数
+    // 最大值：2,147,483,647 （即 2^31−1）
+    // 最小值：-2,147,483,648 （即 −2^31）
+    public int myAtoi(String s) {
+        // 字符串长度为0
+        if (s.length() == 0) {
+            return 0;
+        }
+        // 去除前置空格
+        int idx = 0;
+        while (idx < s.length() && s.charAt(idx) == ' ') {
+            idx++;
+        }
+        // 特判：如果全是空格，直接返回 0
+        if (idx == s.length()) {
+            return 0;
+        }
+        // 判断符号
+        int flag = 1;
+        if (s.charAt(idx) == '-') {
+            flag = -1;
+            idx++;
+        } else if (s.charAt(idx) == '+') {
+            idx++;
+        }
+        // 计算数字
+        int num = 0;
+        // 提前算好边界阈值
+        int maxLimit = Integer.MAX_VALUE / 10; // 214748364
+        int minLimit = Integer.MIN_VALUE / 10; // -214748364
+        while (idx < s.length() && s.charAt(idx) >= '0' && s.charAt(idx) <= '9') {
+            int tmp = s.charAt(idx) - '0';
+            // 正数溢出判断
+            if (flag == 1 && (num > maxLimit || (num == maxLimit && tmp >= 7))) {
+                return Integer.MAX_VALUE;
+            }
+            // 负数溢出判断
+            if (flag == -1 && (num > maxLimit || (num == maxLimit && tmp >= 8))) {
+                return Integer.MIN_VALUE;
+            }
+            num = num * 10 + tmp;
+            idx++;
+        }
+        return flag * num;
+    }
+}
+// 正数：num * 10 + tmp > Integer.MAX_VALUE
+// 正数：num > (Integer.MAX_VALUE - tmp) / 10
+// 负数：(-1) × (num * 10 + tmp) < Integer.MIN_VALUE
+// 负数：num * 10 + tmp > (-1) × Integer.MIN_VALUE
+// 负数：num * 10 + tmp > Integer.MAX_VALUE + 1
+// 负数：num > (Integer.MAX_VALUE + 1 -tmp) / 10
+```
+
+
+
+### [14] 最长公共前缀
+```Java
+/*
+ * 编写一个函数来查找字符串数组中的最长公共前缀。
+ * 如果不存在公共前缀，返回空字符串 ""。
+ * 
+ * 示例 1：
+ * 输入：strs = ["flower","flow","flight"]
+ * 输出："fl"
+ * 
+ * 示例 2：
+ * 输入：strs = ["dog","racecar","car"]
+ * 输出：""
+ * 解释：输入不存在公共前缀。
+ * 
+ * 提示：
+ * 1 <= strs.length <= 200
+ * 0 <= strs[i].length <= 200
+ * strs[i] 如果非空，则仅由小写英文字母组成
+ */
+class Solution {
+    public String longestCommonPrefix(String[] strs) {
+        String ans = new String();
+        // 以第一个字符串为基准 , 遍历每一个字符
+        for (int i = 0; i < strs[0].length(); i++) {
+            char ch = strs[0].charAt(i);
+            // 标记 : true为相同 false为不同
+            boolean flag = true;
+            // 遍历第二个以及之后的字符串
+            for (int j = 1; j < strs.length; j++) {
+                // 先判断边界
+                if (i >= strs[j].length()) {
+                    flag = false;
+                    break;
+                }
+                // 再判断相同
+                char chTemp = strs[j].charAt(i);
+                if (ch != chTemp) {
+                    flag = false;
+                    break;
+                }
+            }
+            // 更新答案
+            if (flag)
+                ans += ch;
+            else
+                break;
+        }
+        return ans;
+    }
+}
+```
+
+
+### [415] 字符串相加
+```Java
+/*
+ * 给定两个字符串形式的非负整数 num1 和num2 ，计算它们的和并同样以字符串形式返回。
+ * 你不能使用任何內建的用于处理大整数的库（比如 BigInteger）， 也不能直接将输入的字符串转换为整数形式。
+ * 
+ * 示例 1：
+ * 输入：num1 = "11", num2 = "123"
+ * 输出："134"
+ * 
+ * 示例 2：
+ * 输入：num1 = "456", num2 = "77"
+ * 输出："533"
+ * 
+ * 示例 3：
+ * 输入：num1 = "0", num2 = "0"
+ * 输出："0"
+ * 
+ * 提示：
+ * 1 <= num1.length, num2.length <= 10^4
+ * num1 和num2 都只包含数字 0-9
+ * num1 和num2 都不包含任何前导零
+ */
+class Solution {
+    public String addStrings(String num1, String num2) {
+        int i = num1.length() - 1;
+        int j = num2.length() - 1;
+        StringBuilder ans = new StringBuilder();
+        int t = 0;
+        while (i >= 0 || j >= 0) {
+            int a = (i >= 0) ? num1.charAt(i) - '0' : 0;
+            int b = (j >= 0) ? num2.charAt(j) - '0' : 0;
+            int sum = a + b + t;
+            ans.append(sum % 10);
+            t = sum / 10;
+            i--;
+            j--;
+        }
+        if (t > 0)
+            ans.append(t);
+        return ans.reverse().toString();
+    }
+}
+```
+
+
+### [43] 字符串相乘
+```Java
+/*
+ * 给定两个以字符串形式表示的非负整数 num1 和 num2，返回 num1 和 num2 的乘积，它们的乘积也表示为字符串形式。
+ * 注意：不能使用任何内置的 BigInteger 库或直接将输入转换为整数。
+ *  
+ * 示例 1: 
+ * 输入: num1 = "2", num2 = "3"
+ * 输出: "6"
+ * 
+ * 示例 2:
+ * 输入: num1 = "123", num2 = "456"
+ * 输出: "56088"
+
+ * 提示：
+ * 1 <= num1.length, num2.length <= 200
+ * num1 和 num2 只能由数字组成。
+ * num1 和 num2 都不包含任何前导零，除了数字0本身。
+ */
+
+class Solution {
+    public String multiply(String num1, String num2) {
+        int n = num1.length();
+        int m = num2.length();
+        int[] A = new int[n];
+        int[] B = new int[m];
+        // string ---> 数组
+        for (int i = 0; i < n; i++) {
+            A[i] = num1.charAt(n - 1 - i) - '0';
+        }
+        for (int i = 0; i < m; i++) {
+            B[i] = num2.charAt(m - 1 - i) - '0';
+        }
+        // 计算
+        int[] C = new int[n + m];
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++) {
+                C[i + j] += A[i] * B[j];
+            }
+        }
+        // 进位
+        for (int i = 0, t = 0; i < n + m; i++) {
+            t += C[i];
+            C[i] = t % 10;
+            t /= 10;
+        }
+        String ans = "";
+        int k = n + m - 1;
+        // 去除前导0
+        while (k >= 0 && C[k] == 0) {
+            k--;
+        }
+        // 数组 ---> string
+        while (k >= 0) {
+            // int 强转为 char
+            ans += (char) (C[k] + '0');
+            k--;
+        }
+        // 特判：结果为0
+        if (ans == "") {
+            return "0";
+        }
+        return ans;
+    }
+}
+```
+
+
+
+
 
 
 ## 一维数组
+
+
+### [15] 三数之和
+```Java
+/*
+ * 给你一个整数数组 nums ，判断是否存在三元组 [nums[i], nums[j], nums[k]]
+ * 满足 i != j、i != k 且 j != k ，同时还满足 nums[i] + nums[j] + nums[k] == 0 。
+ * 请你返回所有和为 0 且不重复的三元组。
+ * 注意：答案中不可以包含重复的三元组。
+ * 
+ * 示例 1：
+ * 输入：nums = [-1,0,1,2,-1,-4]
+ * 输出：[[-1,-1,2],[-1,0,1]]
+ * 解释：
+ * nums[0] + nums[1] + nums[2] = (-1) + 0 + 1 = 0 。
+ * nums[1] + nums[2] + nums[4] = 0 + 1 + (-1) = 0 。
+ * nums[0] + nums[3] + nums[4] = (-1) + 2 + (-1) = 0 。
+ * 不同的三元组是 [-1,0,1] 和 [-1,-1,2] 。
+ * 注意，输出的顺序和三元组的顺序并不重要。
+ * 
+ * 示例 2：
+ * 输入：nums = [0,1,1]
+ * 输出：[]
+ * 解释：唯一可能的三元组和不为 0 。
+ * 
+ * 示例 3：
+ * 输入：nums = [0,0,0]
+ * 输出：[[0,0,0]]
+ * 解释：唯一可能的三元组和为 0 。
+ * 
+ * 提示：
+ * 3 <= nums.length <= 3000
+ * -10^5 <= nums[i] <= 10^5
+ */
+// 双指针
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        int n = nums.length;
+        List<List<Integer>> ans = new ArrayList<>();
+        // 排序：相同的数字聚在一起，方便后续去重
+        Arrays.sort(nums);
+        for (int i = 0; i < n; i++) {
+            // 核心：去重
+            if (i > 0 && nums[i] == nums[i - 1]) {
+                continue;
+            }
+            // 双指针：寻找另外两个数
+            int j = i + 1;
+            int k = n - 1;
+            while (j < k) {
+                int sum = nums[i] + nums[j] + nums[k];
+                if (sum < 0) {
+                    j++;
+                } else if (sum == 0) {
+                    // 找到答案
+                    ans.add(Arrays.asList(nums[i], nums[j], nums[k]));
+                    // 核心：去重
+                    while (j < k && nums[j] == nums[j + 1]) {
+                        j++;
+                    }
+                    while (j < k && nums[k] == nums[k - 1]) {
+                        k--;
+                    }
+                    // 更新指针
+                    j++;
+                    k--;
+                } else {
+                    k--;
+                }
+            }
+        }
+        return ans;
+    }
+}
+
+// 暴力(三重循环)
+class SolutionTLE {
+    public List<List<Integer>> threeSum(int[] nums) {
+        int n = nums.length;
+        List<List<Integer>> ans = new ArrayList<>();
+        // 排序：相同的数字聚在一起，方便后续去重
+        Arrays.sort(nums);
+        for (int i = 0; i < n; i++) {
+            // 核心：去重
+            if (i > 0 && nums[i] == nums[i - 1]) {
+                continue;
+            }
+            for (int j = i + 1; j < n; j++) {
+                if (j > i + 1 && nums[j] == nums[j - 1]) {
+                    continue;
+                }
+                for (int k = j + 1; k < n; k++) {
+                    if (k > j + 1 && nums[k] == nums[k - 1]) {
+                        continue;
+                    }
+                    if (nums[i] + nums[j] + nums[k] == 0) {
+                        ans.add(Arrays.asList(nums[i], nums[j], nums[k]));
+                    }
+                }
+            }
+        }
+        return ans;
+    }
+}
+```
+
+
+
+### [31] 下一个排列
+```Java
+/*
+ * 整数数组的一个 排列  就是将其所有成员以序列或线性顺序排列。
+ * 
+ * 例如，a = [1,2,3] ，以下这些都可以视作 a 的排列：[1,2,3]、[1,3,2]、[3,1,2]、[2,3,1] 。
+ * 整数数组的 下一个排列 是指其整数的下一个字典序更大的排列。
+ * 更正式地，如果数组的所有排列根据其字典顺序从小到大排列在一个容器中，
+ * 那么数组的 下一个排列就是在这个有序容器中排在它后面的那个排列。
+ * 如果不存在下一个更大的排列，那么这个数组必须重排为字典序最小的排列（即，其元素按升序排列）。
+ * 
+ * 例如，a = [1,2,3] 的下一个排列是 [1,3,2] 。
+ * 类似地，a = [2,3,1] 的下一个排列是 [3,1,2] 。
+ * 而 a = [3,2,1] 的下一个排列是 [1,2,3] ，因为 [3,2,1] 不存在一个字典序更大的排列。
+ * 
+ * 给你一个整数数组 nums ，找出 nums 的下一个排列。
+ * 必须 原地 修改，只允许使用额外常数空间。
+ * 
+ * 示例 1：
+ * 输入：nums = [1,2,3]
+ * 输出：[1,3,2]
+ * 
+ * 示例 2：
+ * 输入：nums = [3,2,1]
+ * 输出：[1,2,3]
+ * 
+ * 示例 3：
+ * 输入：nums = [1,1,5]
+ * 输出：[1,5,1]
+ * 
+ * 提示：
+ * 1 <= nums.length <= 100
+ * 0 <= nums[i] <= 100
+ */
+class Solution {
+    public void nextPermutation(int[] nums) {
+        // 从后往前找：首个严格降序
+        // 2 3 5 4 1 ----> 3 5
+        // 找比当前数严格大于并且最小的那个数
+        // 2 3 5 4 1 ----> 4
+        // 交换两个数
+        // 2 4 5 3 1 交换 3 4
+        // 把后面数升序排列 这里等价于 翻转
+        // 2 4 5 3 1 翻转 2 4 1 3 5
+        int n = nums.length - 1;
+        int k = n;
+        while (k > 0 && nums[k - 1] >= nums[k]) {
+            k--;
+        }
+        if (k == 0) {
+            reverse(nums, k, n);
+            return;
+        }
+        int t = n;
+        while (nums[k - 1] >= nums[t]) {
+            t--;
+        }
+        swap(nums, k - 1, t);
+        reverse(nums, k, n);
+    }
+
+    // 翻转
+    public void reverse(int[] a, int begin, int end) {
+        while (begin < end) {
+            int tmp = a[begin];
+            a[begin] = a[end];
+            a[end] = tmp;
+            begin++;
+            end--;
+        }
+    }
+
+    // 交换
+    public void swap(int[] a, int i, int j) {
+        int tmp = a[i];
+        a[i] = a[j];
+        a[j] = tmp;
+    }
+}
+```
+
+### [169] 多数元素
+```Java
+/*
+ * 给定一个大小为 n 的数组 nums ，返回其中的多数元素。
+ * 多数元素是指在数组中出现次数 大于 ⌊ n/2 ⌋ 的元素。
+ * 你可以假设数组是非空的，并且给定的数组总是存在多数元素。
+ * 
+ * 示例 1：
+ * 输入：nums = [3,2,3]
+ * 输出：3
+ * 
+ * 示例 2：
+ * 输入：nums = [2,2,1,1,1,2,2]
+ * 输出：2
+ * 
+ * 提示：
+ * n == nums.length
+ * 1 <= n <= 5 * 10^4
+ * -10^9 <= nums[i] <= 10^9
+ * 输入保证数组中一定有一个多数元素。
+ * 
+ * 进阶：尝试设计时间复杂度为 O(n)、空间复杂度为 O(1) 的算法解决此问题。
+ */
+class Solution {
+    public int majorityElement(int[] nums) {
+        // 当前元素
+        int ans = 0;
+        // 当前元素的净个数
+        int cnt = 0;
+        for (int i = 0; i < nums.length; i++) {
+            // 净个数为 0，说明之前的已经被完全抵消，需要更换
+            if (cnt == 0) {
+                ans = nums[i];
+                cnt = 1;
+            }
+            // 净个数不为 0，比较当前元素和候选元素是否相同
+            else {
+                if (ans == nums[i]) {
+                    cnt++;
+                } else {
+                    cnt--;
+                }
+            }
+
+        }
+        return ans;
+    }
+}
+```
 
 ### [283] 移动零
 ```Java
@@ -566,210 +1878,6 @@ class Solution {
 }
 ```
 
-
-## 搜索
-
-### [200] 岛屿数量
-```Java
-/*
- * 给你一个由 '1'（陆地）和 '0'（水）组成的的二维网格，请你计算网格中岛屿的数量。
- * 岛屿总是被水包围，并且每座岛屿只能由水平方向和/或竖直方向上相邻的陆地连接形成。
- * 此外，你可以假设该网格的四条边均被水包围。
- * 
- * 示例 1：
- * 输入：grid = [
- * ['1','1','1','1','0'],
- * ['1','1','0','1','0'],
- * ['1','1','0','0','0'],
- * ['0','0','0','0','0']
- * ]
- * 输出：1
- * 
- * 示例 2：
- * 输入：grid = [
- * ['1','1','0','0','0'],
- * ['1','1','0','0','0'],
- * ['0','0','1','0','0'],
- * ['0','0','0','1','1']
- * ]
- * 输出：3
- * 
- * 提示：
- * m == grid.length
- * n == grid[i].length
- * 1 <= m, n <= 300
- * grid[i][j] 的值为 '0' 或 '1'
- */
-class Solution {
-    // 四个方向
-    int dx[] = { -1, 0, 1, 0 };
-    int dy[] = { 0, -1, 0, 1 };
-    // 核心函数
-    public int numIslands(char[][] grid) {
-        int ans = 0;
-        for (int i = 0; i < grid.length; i++) {
-            for (int j = 0; j < grid[i].length; j++) {
-                // 遇到 '1' 进行dfs , 并更新答案
-                if (grid[i][j] == '1') {
-                    dfs(i, j, grid);
-                    ans++;
-                }
-            }
-        }
-        return ans;
-    }
-    // dfs
-    public void dfs(int x, int y, char[][] grid) {
-        // 更新地图
-        grid[x][y] = 0;
-        // 遍历四个方向
-        for (int i = 0; i < 4; i++) {
-            int a = x + dx[i];
-            int b = y + dy[i];
-            // 不能越界 并且 当前是'1' , 进行dfs
-            if (a >= 0 && a < grid.length && b >= 0 && b < grid[0].length && grid[a][b] == '1') {
-                dfs(a, b, grid);
-            }
-        }
-        return;
-    }
-}
-```
-
-### [695] 岛屿的最大面积
-```Java
-/*
- * 给你一个大小为 m x n 的二进制矩阵 grid 。
- * 岛屿 是由一些相邻的 1 (代表土地) 构成的组合，这里的「相邻」要求两个 1 必须在 水平或者竖直的四个方向上 相邻。
- * 你可以假设 grid的四个边缘都被 0（代表水）包围着。
- * 岛屿的面积是岛上值为 1 的单元格的数目。
- * 计算并返回 grid 中最大的岛屿面积。如果没有岛屿，则返回面积为 0 。
- * 
- * 示例 1：
- * 输入：grid =
- * [[0,0,1,0,0,0,0,1,0,0,0,0,0],[0,0,0,0,0,0,0,1,1,1,0,0,0],[0,1,1,0,1,0,0,0,0,0,0,0,0],[0,1,0,0,1,1,0,0,1,0,1,0,0],[0,1,0,0,1,1,0,0,1,1,1,0,0],[0,0,0,0,0,0,0,0,0,0,1,0,0],[0,0,0,0,0,0,0,1,1,1,0,0,0],[0,0,0,0,0,0,0,1,1,0,0,0,0]]
- * 输出：6
- * 解释：答案不应该是 11 ，因为岛屿只能包含水平或垂直这四个方向上的 1 。
- * 
- * 示例 2：
- * 输入：grid = [[0,0,0,0,0,0,0,0]]
- * 输出：0
- * 
- * 提示：
- * m == grid.length
- * n == grid[i].length
- * 1 <= m, n <= 50
- * grid[i][j] 为 0 或 1
- */
-class Solution {
-    int[] dx = { 0, 0, 1, -1 };
-    int[] dy = { 1, -1, 0, 0 };
-    int m = 0;
-    int n = 0;
-
-    public int maxAreaOfIsland(int[][] grid) {
-        m = grid.length;
-        n = grid[0].length;
-        int ans = 0;
-        for (int i = 0; i < m; i++) {
-            for (int j = 0; j < n; j++) {
-                if (grid[i][j] == 1) {
-                    int tmp = dfs(i, j, grid);
-                    ans = Math.max(ans, tmp);
-                }
-            }
-        }
-        return ans;
-    }
-
-    public int dfs(int x, int y, int[][] grid) {
-        int cnt = 1;
-        grid[x][y] = 0;
-        for (int i = 0; i < 4; i++) {
-            int xx = x + dx[i];
-            int yy = y + dy[i];
-            if (xx >= 0 && xx < m && yy >= 0 && yy < n) {
-                if (grid[xx][yy] == 1) {
-                    cnt += dfs(xx, yy, grid);
-                }
-            }
-        }
-        return cnt;
-    }
-}
-```
-
-
-
-
-## 字符串模拟
-
-### [43] 字符串相乘
-```Java
-/*
- * 给定两个以字符串形式表示的非负整数 num1 和 num2，返回 num1 和 num2 的乘积，它们的乘积也表示为字符串形式。
- * 注意：不能使用任何内置的 BigInteger 库或直接将输入转换为整数。
- *  
- * 示例 1: 
- * 输入: num1 = "2", num2 = "3"
- * 输出: "6"
- * 
- * 示例 2:
- * 输入: num1 = "123", num2 = "456"
- * 输出: "56088"
-
- * 提示：
- * 1 <= num1.length, num2.length <= 200
- * num1 和 num2 只能由数字组成。
- * num1 和 num2 都不包含任何前导零，除了数字0本身。
- */
-
-class Solution {
-    public String multiply(String num1, String num2) {
-        int n = num1.length();
-        int m = num2.length();
-        int[] A = new int[n];
-        int[] B = new int[m];
-        // string ---> 数组
-        for (int i = 0; i < n; i++) {
-            A[i] = num1.charAt(n - 1 - i) - '0';
-        }
-        for (int i = 0; i < m; i++) {
-            B[i] = num2.charAt(m - 1 - i) - '0';
-        }
-        // 计算
-        int[] C = new int[n + m];
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < m; j++) {
-                C[i + j] += A[i] * B[j];
-            }
-        }
-        // 进位
-        for (int i = 0, t = 0; i < n + m; i++) {
-            t += C[i];
-            C[i] = t % 10;
-            t /= 10;
-        }
-        String ans = "";
-        int k = n + m - 1;
-        // 去除前导0
-        while (k >= 0 && C[k] == 0) {
-            k--;
-        }
-        // 数组 ---> string
-        while (k >= 0) {
-            // int 强转为 char
-            ans += (char) (C[k] + '0');
-            k--;
-        }
-        // 特判：结果为0
-        if (ans == "") {
-            return "0";
-        }
-        return ans;
-    }
-}
-```
 
 ## 链表
 
@@ -1900,6 +3008,175 @@ class ListNode {
     }
 }
 ```
+
+
+## 栈
+
+### [20] 有效的括号
+```Java
+/*
+ * 给定一个只包括 '('，')'，'{'，'}'，'['，']' 的字符串 s ，判断字符串是否有效。
+ * 
+ * 有效字符串需满足：
+ * 左括号必须用相同类型的右括号闭合。
+ * 左括号必须以正确的顺序闭合。
+ * 每个右括号都有一个对应的相同类型的左括号。
+ * 
+ * 示例 1：
+ * 输入：s = "()"
+ * 输出：true
+ * 
+ * 示例 2：
+ * 输入：s = "()[]{}"
+ * 输出：true
+ * 
+ * 示例 3：
+ * 输入：s = "(]"
+ * 输出：false
+ * 
+ * 示例 4：
+ * 输入：s = "([])"
+ * 输出：true
+ * 
+ * 示例 5：
+ * 输入：s = "([)]"
+ * 输出：false
+ * 
+ * 提示：
+ * 1 <= s.length <= 10^4
+ * s 仅由括号 '()[]{}' 组成
+ */
+class Solution {
+    public boolean isValid(String s) {
+        Stack<Character> stk = new Stack<>();
+        // 遍历字符串
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            // 左括号 , 直接进栈
+            if (ch == '(' || ch == '[' || ch == '{') {
+                stk.push(ch);
+            }
+            // 否则就是右括号 : s 仅由括号 '()[]{}' 组成
+            else {
+                // 栈不为空并且与左括号匹配 , 出栈
+                if (!stk.empty() && Math.abs(ch - stk.peek()) <= 2)
+                    stk.pop();
+                // 否则不匹配 , 返回错误
+                else
+                    return false;
+            }
+        }
+        // 栈为空 , 返回true
+        // 栈不为空 , 返回false
+        return stk.empty();
+    }
+}
+/*
+ * ASCII :
+ * ( 40
+ * ) 41
+ * [ 91
+ * ] 93
+ * { 123
+ * } 125
+ * 
+ * new Stack<>() :
+ * push(E item) 将元素压入栈顶 O(1) 返回压入的元素
+ * pop() 移除并返回栈顶元素 O(1) 栈顶元素（栈为空时抛出异常）
+ * peek() 查看栈顶元素，但不移除 O(1) 栈顶元素（栈为空时抛出异常）
+ * empty() 判断栈是否为空 O(1) boolean (true/false)
+ * search(Object o) 返回元素在栈中的位置（从栈顶往下数，1-based） O(N) int (找不到返回 -1)
+ * size() 返回栈中元素个数 O(1) int
+ */
+```
+
+### [232] 用栈实现队列
+```Java
+/*
+ * 请你仅使用两个栈实现先入先出队列。
+ * 队列应当支持一般队列支持的所有操作（push、pop、peek、empty）：
+ * 
+ * 实现 MyQueue 类：
+ * void push(int x) 将元素 x 推到队列的末尾
+ * int pop() 从队列的开头移除并返回元素
+ * int peek() 返回队列开头的元素
+ * boolean empty() 如果队列为空，返回 true ；否则，返回 false
+ * 
+ * 说明：
+ * 你 只能 使用标准的栈操作 —— 也就是只有 push to top, peek/pop from top, size, 和 is empty
+ * 操作是合法的。
+ * 你所使用的语言也许不支持栈。你可以使用 list 或者 deque（双端队列）来模拟一个栈，只要是标准的栈操作即可。
+ * 
+ * 示例 1：
+ * 输入：
+ * ["MyQueue", "push", "push", "peek", "pop", "empty"]
+ * [[], [1], [2], [], [], []]
+ * 输出：
+ * [null, null, null, 1, 1, false]
+ * 解释：
+ * MyQueue myQueue = new MyQueue();
+ * myQueue.push(1); // queue is: [1]
+ * myQueue.push(2); // queue is: [1, 2] (leftmost is front of the queue)
+ * myQueue.peek(); // return 1
+ * myQueue.pop(); // return 1, queue is [2]
+ * myQueue.empty(); // return false
+ * 
+ * 提示：
+ * 1 <= x <= 9
+ * 最多调用 100 次 push、pop、peek 和 empty
+ * 假设所有操作都是有效的 （例如，一个空的队列不会调用 pop 或者 peek 操作）
+ * 
+ * 进阶：
+ * 你能否实现每个操作均摊时间复杂度为 O(1) 的队列？换句话说，执行 n 个操作的总时间复杂度为 O(n) ，即使其中一个操作可能花费较长时间。
+ */
+class MyQueue {
+
+    // 真正存元素的栈
+    Stack<Integer> stk = new Stack<>();
+    // 用来缓存元素的栈
+    Stack<Integer> tmp = new Stack<>();
+
+    public MyQueue() {
+        stk.clear();
+        tmp.clear();
+    }
+
+    public void push(int x) {
+        stk.add(x);
+    }
+
+    public int pop() {
+        while (!stk.empty()) {
+            Integer x = stk.pop();
+            tmp.add(x);
+        }
+        int ans = tmp.pop();
+        while (!tmp.empty()) {
+            Integer x = tmp.pop();
+            stk.add(x);
+        }
+        return ans;
+    }
+
+    public int peek() {
+        while (!stk.empty()) {
+            Integer x = stk.pop();
+            tmp.add(x);
+        }
+        int ans = tmp.peek();
+        while (!tmp.empty()) {
+            Integer x = tmp.pop();
+            stk.add(x);
+        }
+        return ans;
+    }
+
+    public boolean empty() {
+        return stk.empty();
+    }
+}
+```
+
 
 
 
