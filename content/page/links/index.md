@@ -9,6 +9,10 @@ links:
     description: 南京邮电大学官网
     website: https://www.njupt.edu.cn
     image: njupt.png
+  - title: 沈阳化工大学
+    description: 沈阳化工大学官网
+    website: https://www.syuct.edu.cn
+    image: syuct.png
 menu:
     main: 
         weight: -50
