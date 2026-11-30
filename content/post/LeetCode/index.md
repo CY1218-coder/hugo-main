@@ -7,6 +7,58 @@ tags = []
 +++
 
 
+## 数学
+
+### [470] 用 Rand7() 实现 Rand10()
+```Java
+/*
+ * 给定方法 rand7 可生成 [1,7] 范围内的均匀随机整数，
+ * 试写一个方法 rand10 生成 [1,10] 范围内的均匀随机整数。
+ * 你只能调用 rand7() 且不能调用其他方法。请不要使用系统的 Math.random() 方法。
+ * 
+ * 每个测试用例将有一个内部参数 n，即你实现的函数 rand10() 在测试时将被调用的次数。
+ * 请注意，这不是传递给 rand10() 的参数。
+ * 
+ * 示例 1:
+ * 输入: 1
+ * 输出: [2]
+ * 
+ * 示例 2:
+ * 输入: 2
+ * 输出: [2,8]
+ * 
+ * 示例 3:
+ * 输入: 3
+ * 输出: [3,8,10]
+ * 
+ * 提示:
+ * 1 <= n <= 10^5
+ * 
+ * 进阶:
+ * rand7()调用次数的 期望值 是多少 ?
+ * 你能否尽量少调用 rand7() ?
+ */
+class Solution extends SolBase {
+    public int rand10() {
+        // 等概率生成 1 , 2 , ... , 49
+        // 1 , 2 , 3 , 4 , 5 , 6 , 7
+        // 8 , 9 , 10 , 11 , 12 , 13 , 14
+        // 15 , 16 , 17 , 18 , 19 , 20 , 21
+        // 22 , 23 , 24 , 25 , 26 , 27 , 28
+        // 29 , 30 , 31 , 32 , 33 , 34 , 35
+        // 36 , 37 , 38 , 39 , 40 , 41 , 42
+        // 43 , 44 , 45 , 46 , 47 , 48 , 49
+        int num = (rand7() - 1) * 7 + rand7();
+        // 只需要 1 , 2 , ... , 40
+        while (num < 1 || num > 40) {
+            num = (rand7() - 1) * 7 + rand7();
+        }
+        return (num % 10) + 1;
+    }
+}
+```
+
+
 ## 排序
 
 ### [88] 合并两个有序数组
@@ -75,6 +127,77 @@ class Solution {
     }
 }
 ```
+
+
+
+### [179] 最大数
+```Java
+/*
+ * 给定一组非负整数 nums，重新排列每个数的顺序（每个数不可拆分）使之组成一个最大的整数。
+ * 注意：输出结果可能非常大，所以你需要返回一个字符串而不是整数。
+ * 
+ * 示例 1：
+ * 输入：nums = [10,2]
+ * 输出："210"
+ * 
+ * 示例 2：
+ * 输入：nums = [3,30,34,5,9]
+ * 输出："9534330"
+ * 
+ * 提示：
+ * 1 <= nums.length <= 100
+ * 0 <= nums[i] <= 10^9
+ */
+class Solution {
+    public String largestNumber(int[] nums) {
+        int n = nums.length;
+        String[] strArr = new String[n];
+        for (int i = 0; i < n; i++) {
+            strArr[i] = String.valueOf(nums[i]);
+        }
+        Arrays.sort(strArr,
+                new Comparator<String>() {
+                    public int compare(String a, String b) {
+                        /*
+                         * > 0 b 应该排在 a 前面，交换
+                         * < 0 a 应该排在 b 前面，不交换
+                         * = 0 两者相等，顺序不变
+                         */
+                        return (b + a).compareTo(a + b);
+                    }
+                });
+        if ("0".equals(strArr[0])) {
+            return "0";
+        }
+        StringBuffer ans = new StringBuffer();
+        for (int i = 0; i < n; i++) {
+            ans.append(strArr[i]);
+        }
+        return ans.toString();
+    }
+}
+
+// 降序
+public int compare1(String a, String b) {
+    if ((b + a).compareTo(a + b) > 0)
+        return 1;
+    if ((a + b).compareTo(b + a) > 0)
+        return -1;
+    return 0;
+}
+
+// 升序
+public int compare2(String a, String b) {
+    if ((b + a).compareTo(a + b) > 0)
+        return -1;
+    if ((a + b).compareTo(b + a) > 0)
+        return 1;
+    return 0;
+}
+```
+
+
+
 
 ### [912] 排序数组
 ```Java
@@ -1489,6 +1612,66 @@ class Solution {
             return "0";
         }
         return ans;
+    }
+}
+```
+
+
+### [165] 比较版本号
+```Java
+/*
+ * 给你两个 版本号字符串 version1 和 version2 ，请你比较它们。
+ * 版本号由被点 '.' 分开的修订号组成。修订号的值 是它 转换为整数并忽略前导零。
+ * 比较版本号时，请按 从左到右的顺序 依次比较它们的修订号。
+ * 如果其中一个版本字符串的修订号较少，则将缺失的修订号视为 0。
+ * 
+ * 返回规则如下：
+ * 如果 version1 < version2 返回 -1，
+ * 如果 version1 > version2 返回 1，
+ * 除此之外返回 0。
+ * 
+ * 示例 1：
+ * 输入：version1 = "1.2", version2 = "1.10"
+ * 输出：-1
+ * 解释：
+ * version1 的第二个修订号为 "2"，version2 的第二个修订号为 "10"：2 < 10，所以 version1 <
+ * version2。
+ * 
+ * 示例 2：
+ * 输入：version1 = "1.01", version2 = "1.001"
+ * 输出：0
+ * 解释：
+ * 忽略前导零，"01" 和 "001" 都代表相同的整数 "1"。
+ * 
+ * 示例 3：
+ * 输入：version1 = "1.0", version2 = "1.0.0.0"
+ * 输出：0
+ * 解释：
+ * version1 有更少的修订号，每个缺失的修订号按 "0" 处理。
+ * 
+ * 提示：
+ * 1 <= version1.length, version2.length <= 500
+ * version1 和 version2 仅包含数字和 '.'
+ * version1 和 version2 都是 有效版本号
+ * version1 和 version2 的所有修订号都可以存储在 32 位整数 中
+ */
+class Solution {
+    public int compareVersion(String version1, String version2) {
+        String[] v1 = version1.split("\\.");
+        String[] v2 = version2.split("\\.");
+        int n1 = v1.length;
+        int n2 = v2.length;
+        for (int i = 0, j = 0; i < n1 || j < n2; i++, j++) {
+            int num1 = i < n1 ? Integer.parseInt(v1[i]) : 0;
+            int num2 = j < n2 ? Integer.parseInt(v2[j]) : 0;
+            if (num1 < num2) {
+                return -1;
+            }
+            if (num1 > num2) {
+                return 1;
+            }
+        }
+        return 0;
     }
 }
 ```

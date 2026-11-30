@@ -29,6 +29,10 @@ tags = []
 ## Redis 数据结构
 
 ### String
+　　String 是最基本的 key-value 结构，key 是唯一标识，value 是具体的值，value 其实不仅是字符串，也可以是数字（整数或浮点数），value 最多可以容纳的数据长度是 512M。<br>
+
+![](20261130001.png)
+
 
 
 ### List
