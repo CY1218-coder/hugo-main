@@ -1,5 +1,6 @@
 +++
 title = 'MySQL核心知识'
+image = "cover.png"
 date = 2026-10-01T21:32:35+08:00
 draft = false
 categories = ["MySQL"]

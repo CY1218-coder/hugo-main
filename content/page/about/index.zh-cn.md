@@ -8,9 +8,8 @@ menu:
             icon: user
 ---
 
-This is a test page for i18n support.
 
-[下载 PDF 简历](/resume.pdf)
+[查看我的简历](/蔡译-南京邮电大学-AI应用开发-2029届.pdf)
 
 
 

@@ -1,5 +1,6 @@
 +++
 title = 'LeetCodeHot'
+image = "cover.png"
 date = 2026-08-31T10:10:00+08:00
 draft = false
 categories = ["算法"]
