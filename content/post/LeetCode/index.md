@@ -1978,6 +1978,63 @@ class Solution {
 }
 ```
 
+### [56] 合并区间
+```Java
+/*
+ * 以数组 intervals 表示若干个区间的集合，其中单个区间为 intervals[i] = [starti, endi]。
+ * 请你合并所有重叠的区间，并返回 一个不重叠的区间数组，该数组需恰好覆盖输入中的所有区间 。
+ * 
+ * 示例 1：
+ * 输入：intervals = [[1,3],[2,6],[8,10],[15,18]]
+ * 输出：[[1,6],[8,10],[15,18]]
+ * 解释：区间 [1,3] 和 [2,6] 重叠, 将它们合并为 [1,6].
+ * 
+ * 示例 2：
+ * 输入：intervals = [[1,4],[4,5]]
+ * 输出：[[1,5]]
+ * 解释：区间 [1,4] 和 [4,5] 可被视为重叠区间。
+ * 
+ * 示例 3：
+ * 输入：intervals = [[4,7],[1,4]]
+ * 输出：[[1,7]]
+ * 解释：区间 [1,4] 和 [4,7] 可被视为重叠区间。
+ * 
+ * 提示：
+ * 1 <= intervals.length <= 10^4
+ * intervals[i].length == 2
+ * 0 <= starti <= endi <= 10^4
+ */
+class Solution {
+    /*
+     * 1、按左端点升序
+     * 2、遍历每一个区间
+     * 3.1、有交集：更新右端点
+     * 3.2、没交集：则保存当前区间
+     */
+    public int[][] merge(int[][] intervals) {
+        List<int[]> ans = new ArrayList<>();
+        // 按左端点升序
+        Arrays.sort(intervals, (a, b) -> a[0] - b[0]);
+        int L = intervals[0][0];
+        int R = intervals[0][1];
+        for (int i = 1; i < intervals.length; i++) {
+            if (intervals[i][0] <= R) {
+                // 有交集，右端点取最大值
+                R = Math.max(R, intervals[i][1]);
+            } else {
+                // 没交集，保存当前区间
+                ans.add(new int[] { L, R });
+                L = intervals[i][0];
+                R = intervals[i][1];
+            }
+        }
+        // 循环结束，保存最后一组
+        ans.add(new int[]{L, R});
+        return ans.toArray(new int[ans.size()][2]);
+    }
+}
+```
+
 ### [169] 多数元素
 ```Java
 /*
@@ -4877,6 +4934,217 @@ class TreeNode {
 
 
 ## 动态规划
+
+
+### [53] 最大子数组和
+```Java
+/*
+ * 给你一个整数数组 nums ，请你找出一个具有最大和的连续子数组（子数组最少包含一个元素），返回其最大和。
+ * 子数组 是数组中的一个连续部分。
+ * 
+ * 示例 1：
+ * 输入：nums = [-2,1,-3,4,-1,2,1,-5,4]
+ * 输出：6
+ * 解释：连续子数组 [4,-1,2,1] 的和最大，为 6 。
+ * 
+ * 示例 2：
+ * 输入：nums = [1]
+ * 输出：1
+ * 
+ * 示例 3：
+ * 输入：nums = [5,4,-1,7,8]
+ * 输出：23
+ * 
+ * 提示：
+ * 1 <= nums.length <= 10^5
+ * -10^4 <= nums[i] <= 10^4
+ * 
+ * 进阶：如果你已经实现复杂度为 O(n) 的解法，尝试使用更为精妙的 分治法 求解。
+ * 
+ */
+class Solution {
+    // dp[i]：所有以 nums[i] 结尾的子串中的最大和是多少
+    // dp[i] = max(nums[i],dp[i-1]+nums[i])
+    /*
+     * public int maxSubArray(int[] nums) {
+     * int[] dp = new int[nums.length];
+     * dp[0] = nums[0];
+     * int ans = dp[0];
+     * for (int i = 1; i < nums.length; i++) {
+     * dp[i] = Math.max(nums[i], dp[i - 1] + nums[i]);
+     * ans = Math.max(ans, dp[i]);
+     * }
+     * return ans;
+     * }
+     */
+
+    // 再优化：不需要数组
+    public int maxSubArray(int[] nums) {
+        int tmp = nums[0];
+        int ans = tmp;
+        for (int i = 1; i < nums.length; i++) {
+            int cur = Math.max(nums[i], tmp + nums[i]);
+            ans = Math.max(ans, cur);
+            tmp = cur;
+        }
+        return ans;
+    }
+}
+```
+
+### [62] 不同路径
+```Java
+/*
+ * 一个机器人位于一个 m x n 网格的左上角 （起始点在下图中标记为 “Start” ）。
+ * 机器人每次只能向下或者向右移动一步。机器人试图达到网格的右下角（在下图中标记为 “Finish” ）。
+ * 问总共有多少条不同的路径？
+ * 
+ * 示例 1：
+ * 输入：m = 3, n = 7
+ * 输出：28
+ * 
+ * 示例 2：
+ * 输入：m = 3, n = 2
+ * 输出：3
+ * 解释：
+ * 从左上角开始，总共有 3 条路径可以到达右下角。
+ * 1. 向右 -> 向下 -> 向下
+ * 2. 向下 -> 向下 -> 向右
+ * 3. 向下 -> 向右 -> 向下
+ * 
+ * 示例 3：
+ * 输入：m = 7, n = 3
+ * 输出：28
+ * 
+ * 示例 4：
+ * 输入：m = 3, n = 3
+ * 输出：6
+ * 
+ * 提示：
+ * 1 <= m, n <= 100
+ * 题目数据保证答案小于等于 2 * 10^9
+ */
+class Solution {
+    public int uniquePaths(int m, int n) {
+        int[][] dp = new int[m][n];
+        for (int i = 0; i < m; i++) {
+            dp[i][0] = 1;
+        }
+        for (int j = 0; j < n; j++) {
+            dp[0][j] = 1;
+        }
+        for (int i = 1; i < m; i++) {
+            for (int j = 1; j < n; j++) {
+                dp[i][j] = dp[i - 1][j] + dp[i][j - 1];
+            }
+        }
+        return dp[m - 1][n - 1];
+    }
+}
+```
+
+
+### [63] 不同路径 II
+```Java
+/*
+ * 给定一个 m x n 的整数数组 grid。一个机器人初始位于 左上角（即 grid[0][0]）。
+ * 机器人尝试移动到 右下角（即 grid[m - 1][n - 1]）。机器人每次只能向下或者向右移动一步。
+ * 网格中的障碍物和空位置分别用 1 和 0 来表示。机器人的移动路径中不能包含 任何 有障碍物的方格。
+ * 返回机器人能够到达右下角的不同路径数量。
+ * 测试用例保证答案小于等于 2 * 10^9。
+ * 
+ * 示例 1：
+ * 输入：obstacleGrid = [[0,0,0],[0,1,0],[0,0,0]]
+ * 输出：2
+ * 解释：3x3 网格的正中间有一个障碍物。
+ * 从左上角到右下角一共有 2 条不同的路径：
+ * 1. 向右 -> 向右 -> 向下 -> 向下
+ * 2. 向下 -> 向下 -> 向右 -> 向右
+ * 
+ * 示例 2：
+ * 输入：obstacleGrid = [[0,1],[0,0]]
+ * 输出：1
+ * 
+ * 提示：
+ * m == obstacleGrid.length
+ * n == obstacleGrid[i].length
+ * 1 <= m, n <= 100
+ * obstacleGrid[i][j] 为 0 或 1
+ */
+class Solution {
+    public int uniquePathsWithObstacles(int[][] obstacleGrid) {
+        int m = obstacleGrid.length;
+        int n = obstacleGrid[0].length;
+        int[][] dp = new int[m][n];
+        for (int i = 0; i < m; i++) {
+            if (obstacleGrid[i][0] == 1) {
+                break;
+            }
+            dp[i][0] = 1;
+        }
+        for (int j = 0; j < n; j++) {
+            if (obstacleGrid[0][j] == 1) {
+                break;
+            }
+            dp[0][j] = 1;
+        }
+        for (int i = 1; i < m; i++) {
+            for (int j = 1; j < n; j++) {
+                if (obstacleGrid[i][j] == 0) {
+                    dp[i][j] = dp[i - 1][j] + dp[i][j - 1];
+                }
+            }
+        }
+        return dp[m - 1][n - 1];
+    }
+}
+```
+
+### [64] 最小路径和
+```Java
+/*
+ * 给定一个包含非负整数的 m x n 网格 grid ，请找出一条从左上角到右下角的路径，使得路径上的数字总和为最小。
+ * 说明：每次只能向下或者向右移动一步。
+ * 
+ * 示例 1：
+ * 输入：grid = [[1,3,1],[1,5,1],[4,2,1]]
+ * 输出：7
+ * 解释：因为路径 1→3→1→1→1 的总和最小。
+ * 
+ * 示例 2：
+ * 输入：grid = [[1,2,3],[4,5,6]]
+ * 输出：12
+ * 
+ * 提示：
+ * m == grid.length
+ * n == grid[i].length
+ * 1 <= m, n <= 200
+ * 0 <= grid[i][j] <= 200
+ */
+class Solution {
+    public int minPathSum(int[][] grid) {
+        int m = grid.length;
+        int n = grid[0].length;
+        int[][] dp = new int[m][n];
+        dp[0][0] = grid[0][0];
+        for (int i = 1; i < m; i++) {
+            dp[i][0] = grid[i][0] + dp[i - 1][0];
+        }
+        for (int j = 1; j < n; j++) {
+            dp[0][j] = grid[0][j] + dp[0][j - 1];
+        }
+        for (int i = 1; i < m; i++) {
+            for (int j = 1; j < n; j++) {
+                dp[i][j] = Math.min(dp[i - 1][j], dp[i][j - 1]) + grid[i][j];
+            }
+        }
+        return dp[m - 1][n - 1];
+    }
+}
+```
+
+
+
 
 ### [121] 买卖股票的最佳时机
 ```Java
