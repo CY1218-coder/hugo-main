@@ -1609,6 +1609,103 @@ class Solution {
 }
 ```
 
+### [151] 反转字符串中的单词
+```Java
+/*
+ * 给你一个字符串 s ，请你反转字符串中 单词 的顺序。
+ * 单词 是由非空格字符组成的字符串。s 中使用至少一个空格将字符串中的 单词 分隔开。
+ * 返回 单词 顺序颠倒且 单词 之间用单个空格连接的结果字符串。
+ * 注意：输入字符串 s中可能会存在前导空格、尾随空格或者单词间的多个空格。
+ * 返回的结果字符串中，单词间应当仅用单个空格分隔，且不包含任何额外的空格。
+ * 
+ * 示例 1：
+ * 输入：s = "the sky is blue"
+ * 输出："blue is sky the"
+ * 
+ * 示例 2：
+ * 输入：s = "  hello world  "
+ * 输出："world hello"
+ * 解释：反转后的字符串中不能存在前导空格和尾随空格。
+ * 
+ * 示例 3：
+ * 输入：s = "a good   example"
+ * 输出："example good a"
+ * 解释：如果两个单词间有多余的空格，反转后的字符串需要将单词间的空格减少到仅有一个。
+ * 
+ * 提示：
+ * 1 <= s.length <= 10^4
+ * s 包含英文大小写字母、数字和空格 ' '
+ * s 中 至少存在一个 单词
+ * 
+ * 进阶：如果字符串在你使用的编程语言中是一种可变数据类型，请尝试使用 O(1) 额外空间复杂度的 原地 解法。
+ */
+class Solution {
+    public String reverseWords(String s) {
+        // 清理多余空格
+        StringBuilder sb = removeSpace(s);
+        // 整体翻转
+        reverseLR(sb, 0, sb.length() - 1);
+        // 翻转每个单词
+        reverseEachWord(sb);
+        return sb.toString();
+    }
+
+    // 去掉首尾空格，单词间只留一个空格
+    private StringBuilder removeSpace(String s) {
+        int L = 0;
+        int R = s.length() - 1;
+        // 跳过前导空格
+        while (L <= R && s.charAt(L) == ' ') {
+            L++;
+        }
+        // 跳过尾随空格
+        while (L <= R && s.charAt(R) == ' ') {
+            R--;
+        }
+        StringBuilder sb = new StringBuilder();
+        while (L <= R) {
+            char c = s.charAt(L);
+            if (c != ' ') {
+                sb.append(c);
+            } else {
+                // 遇到空格，且上一个不是空格，才加一个空格
+                if (sb.charAt(sb.length() - 1) != ' ') {
+                    sb.append(' ');
+                }
+            }
+            L++;
+        }
+        return sb;
+    }
+
+    // 翻转 [L, R] 区间
+    private void reverseLR(StringBuilder sb, int L, int R) {
+        while (L < R) {
+            char ch = sb.charAt(L);
+            sb.setCharAt(L, sb.charAt(R));
+            sb.setCharAt(R, ch);
+            L++;
+            R--;
+        }
+    }
+
+    // 翻转每一个单词
+    private void reverseEachWord(StringBuilder sb) {
+        int start = 0;
+        int n = sb.length();
+        for (int end = 0; end <= n; end++) {
+            // 遇到空格，或者走到末尾，说明一个单词结束
+            if (end == n || sb.charAt(end) == ' ') {
+                reverseLR(sb, start, end - 1);
+                start = end + 1;
+            }
+        }
+    }
+}
+```
+
+
+
 
 ### [415] 字符串相加
 ```Java
@@ -5142,6 +5239,88 @@ class Solution {
     }
 }
 ```
+
+### [72] 编辑距离
+```Java
+/*
+ * 给你两个单词 word1 和 word2， 请返回将 word1 转换成 word2 所使用的最少操作数  。
+ * 你可以对一个单词进行如下三种操作：
+ * 
+ * 插入一个字符
+ * 删除一个字符
+ * 替换一个字符
+ * 
+ * 示例 1：
+ * 输入：word1 = "horse", word2 = "ros"
+ * 输出：3
+ * 解释：
+ * horse -> rorse (将 'h' 替换为 'r')
+ * rorse -> rose (删除 'r')
+ * rose -> ros (删除 'e')
+ * 
+ * 示例 2：
+ * 输入：word1 = "intention", word2 = "execution"
+ * 输出：5
+ * 解释：
+ * intention -> inention (删除 't')
+ * inention -> enention (将 'i' 替换为 'e')
+ * enention -> exention (将 'n' 替换为 'x')
+ * exention -> exection (将 'n' 替换为 'c')
+ * exection -> execution (插入 'u')
+ * 
+ * 提示：
+ * 0 <= word1.length, word2.length <= 500
+ * word1 和 word2 由小写英文字母组成
+ */
+class Solution {
+    /*
+    状态表示：dp[i][j]
+        集合：将 A[1～i] 变成 B[1～j] 的所有按顺序操作的方案
+        属性：min
+
+    状态计算（本质3种）：
+        对A进行删除操作 前提：A[1～i-1] = B[1～j]   即 dp[i][j]=dp[i-1][j]+1
+        对A进行添加操作 前提：A[1～i] = B[1～j-1]   即 dp[i][j]=dp[i][j-1]+1
+        对A进行修改操作 前提：A[1～i-1] = B[1～j-1] 即 dp[i][j]=dp[i-1][j-1]+1 或者 dp[i][j]=dp[i-1][j-1]+0
+        对B进行删除操作 前提：A[1～i] = B[1～j-1]   即 dp[i][j]=dp[i][j-1]+1
+        对B进行添加操作 前提：A[1～i-1] = B[1～j]   即 dp[i][j]=dp[i-1][j]+1
+        对B进行修改操作 前提：A[1～i-1] = B[1～j-1] 即 dp[i][j]=dp[i-1][j-1]+1 或者 dp[i][j]=dp[i-1][j-1]+0
+     */
+    public int minDistance(String word1, String word2) {
+        String a = " " + word1;
+        String b = " " + word2;
+        int n = a.length();
+        int m = b.length();
+        int[][] dp = new int[n][m];
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < m; j++) {
+                dp[i][j] = Integer.MAX_VALUE;
+            }
+        }
+        for (int i = 0; i < n; i++) {
+            dp[i][0] = i;
+        }
+        for (int j = 0; j < m; j++) {
+            dp[0][j] = j;
+        }
+        for (int i = 1; i < n; i++) {
+            for (int j = 1; j < m; j++) {
+                int t1 = dp[i - 1][j] + 1;
+                int t2 = dp[i][j - 1] + 1;
+                int t3 = t1 > t2 ? t2 : t1;
+                if (a.charAt(i) == b.charAt(j)) {
+                    t3 = Math.min(t3, dp[i - 1][j - 1]);
+                } else {
+                    t3 = Math.min(t3, dp[i - 1][j - 1] + 1);
+                }
+                dp[i][j] = t3;
+            }
+        }
+        return dp[n - 1][m - 1];
+    }
+}
+```
+
 
 
 
