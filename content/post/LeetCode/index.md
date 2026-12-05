@@ -918,6 +918,194 @@ class Solution {
 ```
 
 
+
+### [78] 子集
+
+![](20261205001.png)
+
+```Java
+/*
+ * 给你一个整数数组 nums ，数组中的元素 互不相同 。
+ * 返回该数组所有可能的子集（幂集）。
+ * 
+ * 解集 不能 包含重复的子集。你可以按 任意顺序 返回解集。
+ * 
+ * 示例 1：
+ * 输入：nums = [1,2,3]
+ * 输出：[[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]
+ * 
+ * 示例 2：
+ * 输入：nums = [0]
+ * 输出：[[],[0]]
+ * 
+ * 提示：
+ * 1 <= nums.length <= 10
+ * -10 <= nums[i] <= 10
+ * nums 中的所有元素 互不相同
+ */
+class Solution {
+    List<List<Integer>> ans = new ArrayList<>();
+    List<Integer> tmp = new ArrayList<>();
+
+    public List<List<Integer>> subsets(int[] nums) {
+        dfs(0, nums);
+        return ans;
+    }
+
+    // 循环挑下一个元素，每节点直接收集
+    public void dfs(int begin, int[] nums) {
+        // 收集当前子集
+        ans.add(new ArrayList<>(tmp));
+        // 从 begin 开始往后挑元素，不回头选前面的
+        for (int i = begin; i < nums.length; i++) {
+            tmp.add(nums[i]);
+            dfs(i + 1, nums);
+            tmp.removeLast();
+        }
+    }
+}
+```
+
+### [131] 分割回文串
+```Java
+/*
+ * 给你一个字符串 s，请你将 s 分割成一些 子串，使每个子串都是 回文串 。
+ * 返回 s 所有可能的分割方案。
+ * 
+ * 示例 1：
+ * 输入：s = "aab"
+ * 输出：[["a","a","b"],["aa","b"]]
+ * 
+ * 示例 2：
+ * 输入：s = "a"
+ * 输出：[["a"]]
+ * 
+ * 提示：
+ * 1 <= s.length <= 16
+ * s 仅由小写英文字母组成
+ */
+class Solution {
+    // dp[i][j]：字符串的[i～j]这段是否为回文串
+    // dp[i][j] = dp[i+1][j-1]是否为回文串? s[i]==s[j]?
+    boolean[][] dp = null;
+    List<List<String>> ans = new ArrayList<>();
+    List<String> tmp = new ArrayList<>();
+
+    public List<List<String>> partition(String s) {
+        int n = s.length();
+        dp = new boolean[n][n];
+        // dp[i][j] 依赖 dp[i+1][j-1] ，因此先枚举j 再枚举i
+        for (int j = 0; j < n; j++) {
+            for (int i = 0; i <= j; i++) {
+                if (s.charAt(i) == s.charAt(j)) {
+                    // 长度至少为 4
+                    if (j - i >= 3) {
+                        // 内部是否为回文串
+                        if (dp[i + 1][j - 1] == true) {
+                            dp[i][j] = true;
+                        }
+                    }
+                    // 长度 0、1、2、3是回文串
+                    else {
+                        dp[i][j] = true;
+                    }
+                }
+            }
+        }
+        dfs(0, s);
+        return ans;
+    }
+
+    public void dfs(int idx, String s) {
+        if (idx == s.length()) {
+            ans.add(new ArrayList<>(tmp));
+            return;
+        }
+        for (int i = idx; i < s.length(); i++) {
+            if (dp[idx][i] == true) {
+                tmp.add(s.substring(idx, i + 1));
+                dfs(i + 1, s);
+                tmp.removeLast();
+            }
+        }
+    }
+}
+```
+
+
+### [93] 复原 IP 地址
+```Java
+/*
+ * 有效 IP 地址 正好由四个整数（每个整数位于 0 到 255 之间组成，且不能含有前导 0），整数之间用 '.' 分隔。
+ * 
+ * 例如："0.1.2.201" 和 "192.168.1.1" 是 有效 IP 地址，但是 "0.011.255.245"、"192.168.1.312"
+ * 和 "192.168@1.1" 是 无效 IP 地址。
+ * 
+ * 给定一个只包含数字的字符串 s ，用以表示一个 IP 地址，返回所有可能的有效 IP 地址，这些地址可以通过在 s 中插入 '.' 来形成。你 不能
+ * 重新排序或删除 s 中的任何数字。你可以按 任何 顺序返回答案。
+ * 
+ * 示例 1：
+ * 输入：s = "25525511135"
+ * 输出：["255.255.11.135","255.255.111.35"]
+ * 
+ * 示例 2：
+ * 输入：s = "0000"
+ * 输出：["0.0.0.0"]
+ * 
+ * 示例 3：
+ * 输入：s = "101023"
+ * 输出：["1.0.10.23","1.0.102.3","10.1.0.23","10.10.2.3","101.0.2.3"]
+ * 
+ * 提示：
+ * 1 <= s.length <= 20
+ * s 仅由数字组成
+ */
+class Solution {
+    List<String> ans = new ArrayList<>();
+
+    public List<String> restoreIpAddresses(String s) {
+        dfs(0, 0, "", s);
+        return ans;
+    }
+
+    public void dfs(int idx, int cnt, String tmp, String s) {
+        if (idx == s.length()) {
+            if (cnt == 4) {
+                // 去掉最后一个 "."
+                int n = tmp.length();
+                ans.add(tmp.substring(0, n - 1));
+            }
+            return;
+        }
+        // 剪枝：数超过4个必然不合法
+        if (cnt > 4) {
+            return;
+        }
+        // 枚举后面的数
+        for (int i = idx, num = 0; i < s.length(); i++) {
+            // 处理前导零
+            if (i > idx && s.charAt(idx) == '0') {
+                break;
+            }
+            // 处理当前数
+            num = num * 10 + s.charAt(i) - '0';
+            // 当前数合法
+            if (num >= 0 && num <= 255) {
+                // 继续搜下一位
+                dfs(i + 1, cnt + 1, tmp + String.valueOf(num) + ".", s);
+            }
+            // 当前数不合法
+            else {
+                break;
+            }
+        }
+    }
+}
+```
+
+
+
+
 ### [22] 括号生成
 ```Java
 /*
