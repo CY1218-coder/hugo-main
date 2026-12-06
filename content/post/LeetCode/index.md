@@ -2320,6 +2320,58 @@ class Solution {
 }
 ```
 
+
+### [128] 最长连续序列
+```Java
+/*
+ * 给定一个未排序的整数数组 nums ，找出数字连续的最长序列（不要求序列元素在原数组中连续）的长度。
+ * 请你设计并实现时间复杂度为 O(n) 的算法解决此问题。
+ * 
+ * 示例 1：
+ * 输入：nums = [100,4,200,1,3,2]
+ * 输出：4
+ * 解释：最长数字连续序列是 [1, 2, 3, 4]。它的长度为 4。
+ * 
+ * 示例 2：
+ * 输入：nums = [0,3,7,2,5,8,4,6,0,1]
+ * 输出：9
+ * 
+ * 示例 3：
+ * 输入：nums = [1,0,1,2]
+ * 输出：3
+ * 
+ * 提示：
+ * 0 <= nums.length <= 10^5
+ * -10^9 <= nums[i] <= 10^9
+ */
+class Solution {
+    public int longestConsecutive(int[] nums) {
+        int ans = 0;
+        // 存储不重复的元素
+        Set<Integer> set = new HashSet<>();
+        for (int i = 0; i < nums.length; i++) {
+            set.add(nums[i]);
+        }
+        // 遍历去重后的元素
+        for (int num : set) {
+            // 拿到的元素必须是某段的最左边侧
+            if (set.contains(num - 1) == false) {
+                int left = num;
+                int right = num + 1;
+                while (set.contains(right)) {
+                    right++;
+                }
+                ans = Math.max(ans, right - left);
+            }
+        }
+        return ans;
+    }
+}
+```
+
+
+
+
 ### [169] 多数元素
 ```Java
 /*
@@ -4989,6 +5041,79 @@ class Solution {
         int l = maxDepth(root.left);
         int r = maxDepth(root.right);
         return Math.max(l, r) + 1;
+    }
+}
+
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
+
+### [129] 求根节点到叶节点数字之和
+```Java
+/*
+ * 给你一个二叉树的根节点 root ，树中每个节点都存放有一个 0 到 9 之间的数字。
+ * 每条从根节点到叶节点的路径都代表一个数字：
+ * 例如，从根节点到叶节点的路径 1 -> 2 -> 3 表示数字 123 。
+ * 计算从根节点到叶节点生成的 所有数字之和 。
+ * 叶节点 是指没有子节点的节点。
+ * 
+ * 示例 1：
+ * 输入：root = [1,2,3]
+ * 输出：25
+ * 解释：
+ * 从根到叶子节点路径 1->2 代表数字 12
+ * 从根到叶子节点路径 1->3 代表数字 13
+ * 因此，数字总和 = 12 + 13 = 25
+ * 
+ * 示例 2：
+ * 输入：root = [4,9,0,5,1]
+ * 输出：1026
+ * 解释：
+ * 从根到叶子节点路径 4->9->5 代表数字 495
+ * 从根到叶子节点路径 4->9->1 代表数字 491
+ * 从根到叶子节点路径 4->0 代表数字 40
+ * 因此，数字总和 = 495 + 491 + 40 = 1026
+ * 
+ * 提示：
+ * 树中节点的数目在范围 [1, 1000] 内
+ * 树的深度不超过 10
+ */
+class Solution {
+    int ans = 0;
+
+    public int sumNumbers(TreeNode root) {
+        dfs(root, root.val);
+        return ans;
+    }
+
+    public void dfs(TreeNode root, int num) {
+        if (root.left == null && root.right == null) {
+            ans += num;
+        }
+        if (root.left != null) {
+            int value = root.left.val;
+            dfs(root.left, num * 10 + value);
+        }
+        if (root.right != null) {
+            int value = root.right.val;
+            dfs(root.right, num * 10 + value);
+        }
     }
 }
 
