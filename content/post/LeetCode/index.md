@@ -716,6 +716,52 @@ class Solution {
 ```
 
 
+### [560] 和为 K 的子数组
+```Java
+/*
+ * 给你一个整数数组 nums 和一个整数 k ，请你统计并返回 该数组中和为 k 的子数组的个数 。
+ * 子数组是数组中元素的连续非空序列。
+ * 
+ * 示例 1：
+ * 输入：nums = [1,1,1], k = 2
+ * 输出：2
+ * 
+ * 示例 2：
+ * 输入：nums = [1,2,3], k = 3
+ * 输出：2
+ * 
+ * 提示：
+ * 1 <= nums.length <= 2 * 10^4
+ * -1000 <= nums[i] <= 1000
+ * -10^7 <= k <= 10^7
+ */
+class Solution {
+    public int subarraySum(int[] nums, int k) {
+        int ans = 0;
+        int n = nums.length;
+        // 前缀和：s[i] 表示 nums 中前 i 个数的总和
+        int[] s = new int[n + 1];
+        for (int i = 1; i <= n; i++) {
+            s[i] = s[i - 1] + nums[i - 1];
+        }
+        // s[i]-s[j] = k（[j,i)这个区间的和，j<i）
+        // s[j] = s[i]-k
+        HashMap<Integer, Integer> hashMap = new HashMap<>();
+        for (int i = 0; i <= n; i++) {
+            ans += hashMap.getOrDefault(s[i] - k, 0);
+            int tmp = hashMap.getOrDefault(s[i], 0);
+            hashMap.put(s[i], tmp + 1);
+        }
+        return ans;
+        // getOrDefault(key, defaultValue)
+        // 如果 map 里存在这个 key，返回对应的 value
+        // 不存在，就返回 defaultValue，不会返回 null
+    }
+}
+```
+
+
+
 ## 递归
 
 ### [70] 爬楼梯
@@ -3860,6 +3906,147 @@ class MyQueue {
     }
 }
 ```
+
+### [224] 基本计算器
+### [227] 基本计算器 II
+```Java
+/*
+ * [224] 基本计算器
+ * 给你一个字符串表达式 s ，请你实现一个基本计算器来计算并返回它的值。
+ * 注意:不允许使用任何将字符串作为数学表达式计算的内置函数，比如 eval() 。
+ * 
+ * 示例 1：
+ * 输入：s = "1 + 1"
+ * 输出：2
+ * 
+ * 示例 2：
+ * 输入：s = " 2-1 + 2 "
+ * 输出：3
+ * 
+ * 示例 3：
+ * 输入：s = "(1+(4+5+2)-3)+(6+8)"
+ * 输出：23
+ * 
+ * 提示：
+ * 1 <= s.length <= 3 * 10^5
+ * s 由数字、'+'、'-'、'('、')'、和 ' ' 组成
+ * s 表示一个有效的表达式
+ * '+' 不能用作一元运算(例如， "+1" 和 "+(2 + 3)" 无效)
+ * '-' 可以用作一元运算(即 "-1" 和 "-(2 + 3)" 是有效的)
+ * 输入中不存在两个连续的操作符
+ * 每个数字和运行的计算将适合于一个有符号的 32位 整数
+ * 
+ * 
+ * [227] 基本计算器 II
+ * 给你一个字符串表达式 s ，请你实现一个基本计算器来计算并返回它的值。
+ * 整数除法仅保留整数部分。
+ * 你可以假设给定的表达式总是有效的。所有中间结果将在 [-2^31, 2^31 - 1] 的范围内。
+ * 注意：不允许使用任何将字符串作为数学表达式计算的内置函数，比如 eval() 。
+ * 
+ * 示例 1：
+ * 输入：s = "3+2*2"
+ * 输出：7
+ * 
+ * 示例 2：
+ * 输入：s = " 3/2 "
+ * 输出：1
+ * 
+ * 示例 3：
+ * 输入：s = " 3+5 / 2 "
+ * 输出：5
+ * 
+ * 提示：
+ * 1 <= s.length <= 3 * 10^5
+ * s 由整数和算符 ('+', '-', '*', '/') 组成，中间由一些空格隔开
+ * s 表示一个有效表达式
+ * 表达式中的所有整数都是非负整数，且在范围 [0, 2^31 - 1] 内
+ * 题目数据 保证 答案是一个 32-bit 整数
+ */
+class Solution {
+    Map<Character, Integer> map = new HashMap<>() {
+        {
+            put('-', 1);
+            put('+', 1);
+            put('*', 2);
+            put('/', 2);
+        }
+    };
+
+    Stack<Integer> num = new Stack<>();
+    Stack<Character> op = new Stack<>();
+
+    public int calculate(String s) {
+        // 去掉空格
+        s = s.replace(" ", "");
+        // (- 替换为 (0-
+        // (+ 替换为 (0+
+        s = s.replace("(-", "(0-");
+        s = s.replace("(+", "(0+");
+        // 第一个数为负数，往 num 加个 0
+        if (s.charAt(0) == '-') {
+            num.addLast(0);
+        }
+        // 遍历表达式
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch == '(') {
+                op.push(ch);
+            } else if (ch == ')') {
+                while (op.peek() != '(') {
+                    cal();
+                }
+                // 弹出 '('
+                op.pop();
+            } else {
+                if (ch >= '0' && ch <= '9') {
+                    int tmp = 0;
+                    int j = i;
+                    while (j < s.length() && s.charAt(j) >= '0' && s.charAt(j) <= '9') {
+                        tmp = tmp * 10 + (s.charAt(j) - '0');
+                        j++;
+                    }
+                    i = j - 1;
+                    num.push(tmp);
+                } else {
+                    while (!op.empty() && op.peek() != '(' && map.get(op.peek()) >= map.get(ch)) {
+                        cal();
+                    }
+                    op.push(ch);
+                }
+            }
+        }
+        while (!op.empty()) {
+            cal();
+        }
+        return num.peek();
+    }
+
+    public void cal() {
+        if (num.isEmpty() || num.size() < 2) {
+            return;
+        }
+        if (op.isEmpty()) {
+            return;
+        }
+        int b = num.pop();
+        int a = num.pop();
+        char ch = op.pop();
+        int ans = 0;
+        if (ch == '+') {
+            ans = a + b;
+        } else if (ch == '-') {
+            ans = a - b;
+        } else if (ch == '*') {
+            ans = a * b;
+        } else if (ch == '/') {
+            ans = a / b;
+        }
+        num.push(ans);
+    }
+}
+```
+
+
 
 
 
