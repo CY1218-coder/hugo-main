@@ -2367,6 +2367,59 @@ class Solution {
 ```
 
 
+
+### [303] 区域和检索 - 数组不可变
+```Java
+/*
+ * 给定一个整数数组  nums，处理以下类型的多个查询:
+ * 计算索引 left 和 right （包含 left 和 right）之间的 nums 元素的 和 ，其中 left <= right
+ * 
+ * 实现 NumArray 类：
+ * NumArray(int[] nums) 使用数组 nums 初始化对象
+ * int sumRange(int left, int right) 返回数组 nums 中索引 left 和 right 之间的元素的 总和 ，
+ * 包含 left 和 right 两点（也就是 nums[left] + nums[left + 1] + ... + nums[right] )
+ * 
+ * 示例 1：
+ * 输入：
+ * ["NumArray", "sumRange", "sumRange", "sumRange"]
+ * [[[-2, 0, 3, -5, 2, -1]], [0, 2], [2, 5], [0, 5]]
+ * 输出：
+ * [null, 1, -1, -3]
+ * 
+ * 解释：
+ * NumArray numArray = new NumArray([-2, 0, 3, -5, 2, -1]);
+ * numArray.sumRange(0, 2); // return 1 ((-2) + 0 + 3)
+ * numArray.sumRange(2, 5); // return -1 (3 + (-5) + 2 + (-1)) 
+ * numArray.sumRange(0, 5); // return -3 ((-2) + 0 + 3 + (-5) + 2 + (-1))
+ * 
+ * 提示：
+ * 1 <= nums.length <= 10^4
+ * -10^5 <= nums[i] <= 10^5
+ * 0 <= left <= right < nums.length
+ * 最多调用 10^4 次 sumRange 方法
+ */
+class NumArray {
+
+    // s[i]：nums[0]+nums[1]+...+nums[i-1]
+    int[] s = new int[10005];
+
+    public NumArray(int[] nums) {
+        for (int i = 1; i <= nums.length; i++) {
+            s[i] = s[i - 1] + nums[i - 1];
+        }
+    }
+
+    public int sumRange(int left, int right) {
+        // s[right]：nums[0]+nums[1]+...+nums[right-1]
+        // s[left]： nums[0]+nums[1]+...+nums[left-1]
+        return s[right + 1] - s[left];
+        // nums[left]+..+nums[right]
+    }
+}
+```
+
+
+
 ### [128] 最长连续序列
 ```Java
 /*
@@ -5443,6 +5496,73 @@ class Solution {
     }
 }
 
+class TreeNode {
+    int val;
+    TreeNode left;
+    TreeNode right;
+
+    TreeNode() {
+    }
+
+    TreeNode(int val) {
+        this.val = val;
+    }
+
+    TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+```
+
+### [124] 二叉树中的最大路径和
+```Java
+/*
+ * 二叉树中的 路径 被定义为一条节点序列，序列中每对相邻节点之间都存在一条边。
+ * 同一个节点在一条路径序列中至多出现一次 。
+ * 该路径至少包含一个节点，且不一定经过根节点。
+ * 路径和是路径中各节点值的总和。
+ * 给你一个二叉树的根节点 root ，返回其最大路径和 。
+ * 
+ * 示例 1：
+ * 输入：root = [1,2,3]
+ * 输出：6
+ * 解释：最优路径是 2 -> 1 -> 3 ，路径和为 2 + 1 + 3 = 6
+ * 
+ * 示例 2：
+ * 输入：root = [-10,9,20,null,null,15,7]
+ * 输出：42
+ * 解释：最优路径是 15 -> 20 -> 7 ，路径和为 15 + 20 + 7 = 42
+ * 
+ * 提示：
+ * 树中节点数目范围是 [1, 3 * 10^4]
+ * -1000 <= Node.val <= 1000
+ */
+class Solution {
+    int ans = Integer.MIN_VALUE;
+
+    public int maxPathSum(TreeNode root) {
+        dfs(root);
+        return ans;
+    }
+
+    // 以 u 为起点，只往左或者只往右延伸的最大单链和
+    public int dfs(TreeNode u) {
+        if (u == null) {
+            return 0;
+        }
+        int L = dfs(u.left);
+        int R = dfs(u.right);
+
+        // 以 u 为连接点，更新全局答案
+        int tmp = u.val + (L > 0 ? L : 0) + (R > 0 ? R : 0);
+        ans = Math.max(ans, tmp);
+
+        // 返回给父节点（两边都不走 只往左 只往右）
+        return u.val + Math.max(0, L > R ? L : R);
+    }
+}
 class TreeNode {
     int val;
     TreeNode left;
