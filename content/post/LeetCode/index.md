@@ -1150,6 +1150,83 @@ class Solution {
 ```
 
 
+### [140] 单词拆分 II
+```Java
+/*
+ * 给定一个字符串 s 和一个字符串字典 wordDict ，在字符串 s 中增加空格来构建一个句子，使得句子中所有的单词都在词典中。
+ * 以任意顺序返回所有这些可能的句子。
+ * 注意：词典中的同一个单词可能在分段中被重复使用多次。
+ * 
+ * 示例 1：
+ * 输入:s = "catsanddog", wordDict = ["cat","cats","and","sand","dog"]
+ * 输出:["cats and dog","cat sand dog"]
+ * 
+ * 示例 2：
+ * 输入:s = "pineapplepenapple", wordDict =
+ * ["apple","pen","applepen","pine","pineapple"]
+ * 输出:["pine apple pen apple","pineapple pen apple","pine applepen apple"]
+ * 解释: 注意你可以重复使用字典中的单词。
+ * 
+ * 示例 3：
+ * 输入:s = "catsandog", wordDict = ["cats","dog","sand","and","cat"]
+ * 输出:[]
+ * 
+ * 提示：
+ * 1 <= s.length <= 20
+ * 1 <= wordDict.length <= 1000
+ * 1 <= wordDict[i].length <= 10
+ * s 和 wordDict[i] 仅有小写英文字母组成
+ * wordDict 中所有字符串都 不同
+ */
+class Solution {
+    List<String> ans = new ArrayList<>();
+    Set<String> set = null;
+    boolean[] dp = null;
+
+    public List<String> wordBreak(String s, List<String> wordDict) {
+        s = " " + s;
+        int n = s.length();
+        // dp[i]：所有由 s[1...i] 拆分成 wordDict 中元素的方案的集合
+        // 属性：是否能拆分成功
+        dp = new boolean[n];
+        // 哈希表
+        set = new HashSet<>();
+        for (String word : wordDict) {
+            set.add(word);
+        }
+        dp[0] = true;
+        for (int i = 1; i < n; i++) {
+            for (int j = 1; j <= i; j++) {
+                String tmp = s.substring(j, i + 1);
+                if (set.contains(tmp)) {
+                    dp[i] = dp[i] || dp[j - 1];
+                }
+            }
+        }
+        // 搜索
+        dfs(s, 1, "");
+        return ans;
+    }
+
+    // idx：当前从 s 的哪个位置开始选单词
+    public void dfs(String s, int idx, String tmp) {
+        // 走到字符串末尾，收集答案
+        if (idx == s.length()) {
+            // 去掉末尾空格
+            ans.add(tmp.substring(0, tmp.length() - 1));
+            return;
+        }
+        // 枚举从 idx 出发，到 i 结束作为一个单词
+        for (int i = idx; i < s.length(); i++) {
+            String word = s.substring(idx, i + 1);
+            // 两个条件：单词存在，并且前面的部分可以拆分（剪枝）
+            if (set.contains(word) && dp[i]) {
+                dfs(s, i + 1, tmp + s.substring(idx, i + 1) + " ");
+            }
+        }
+    }
+}
+```
 
 
 ### [22] 括号生成
@@ -6153,5 +6230,61 @@ class Solution {
 }
 ```
 
+### [139] 单词拆分
+
+![](20261210001.png)
+
+```Java
+/*
+ * 给你一个字符串 s 和一个字符串列表 wordDict 作为字典。如果可以利用字典中出现的一个或多个单词拼接出 s 则返回 true。
+ * 注意：不要求字典中出现的单词全部都使用，并且字典中的单词可以重复使用。
+ * 
+ * 示例 1：
+ * 输入: s = "leetcode", wordDict = ["leet", "code"]
+ * 输出: true
+ * 解释: 返回 true 因为 "leetcode" 可以由 "leet" 和 "code" 拼接成。
+ * 
+ * 示例 2：
+ * 输入: s = "applepenapple", wordDict = ["apple", "pen"]
+ * 输出: true
+ * 解释: 返回 true 因为 "applepenapple" 可以由 "apple" "pen" "apple" 拼接成。
+ * 注意，你可以重复使用字典中的单词。
+ * 
+ * 示例 3：
+ * 输入: s = "catsandog", wordDict = ["cats", "dog", "sand", "and", "cat"]
+ * 输出: false
+ * 
+ * 提示：
+ * 1 <= s.length <= 300
+ * 1 <= wordDict.length <= 1000
+ * 1 <= wordDict[i].length <= 20
+ * s 和 wordDict[i] 仅由小写英文字母组成
+ * wordDict 中的所有字符串 互不相同
+ */
+class Solution {
+    public boolean wordBreak(String s, List<String> wordDict) {
+        s = " " + s;
+        int n = s.length();
+        // dp[i]：所有由 s[1...i] 拆分成 wordDict 中元素的方案的集合
+        // 属性：是否能拆分成功
+        boolean[] dp = new boolean[n];
+        // 哈希表
+        Set<String> set = new HashSet<>();
+        for (String word : wordDict) {
+            set.add(word);
+        }
+        dp[0] = true;
+        for (int i = 1; i < n; i++) {
+            for (int j = 1; j <= i; j++) {
+                String tmp = s.substring(j, i + 1);
+                if (set.contains(tmp)) {
+                    dp[i] = dp[i] || dp[j - 1];
+                }
+            }
+        }
+        return dp[n - 1];
+    }
+}
+```
 
 
