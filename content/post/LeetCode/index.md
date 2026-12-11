@@ -5786,6 +5786,56 @@ class Solution {
 }
 ```
 
+### [152] 乘积最大子数组
+```Java
+/*
+ * 给你一个整数数组 nums ，请你找出数组中乘积最大的非空连续 子数组（该子数组中至少包含一个数字），并返回该子数组所对应的乘积。
+ * 测试用例的答案是一个 32-位 整数。
+ * 请注意，一个只包含一个元素的数组的乘积是这个元素的值。
+ * 
+ * 示例 1:
+ * 输入: nums = [2,3,-2,4]
+ * 输出: 6
+ * 解释: 子数组 [2,3] 有最大乘积 6。
+ * 
+ * 示例 2:
+ * 输入: nums = [-2,0,-1]
+ * 输出: 0
+ * 解释: 结果不能为 2, 因为 [-2,-1] 不是子数组。
+ * 
+ * 提示:
+ * 1 <= nums.length <= 2 * 10^4
+ * -10 <= nums[i] <= 10
+ * nums 的任何子数组的乘积都 保证 是一个 32-位 整数
+ */
+class Solution {
+    public int maxProduct(int[] nums) {
+        int n = nums.length;
+        int ans = Integer.MIN_VALUE;
+        // f[i]：以i为右端点的所有区间的乘积最大值
+        // g[i]：以i为右端点的所有区间的乘积最小值
+        // int[] f = new int[n];
+        // int[] g = new int[n];
+        // 由于 f[i] 只和 f[i-1] 有关，可以不开数组
+        // 由于 g[i] 只和 g[i-1] 有关，可以不开数组
+        int f = nums[0];
+        int g = nums[0];
+        ans = Math.max(f, g);
+        for (int i = 1; i < n; i++) {
+            int tmp1 = nums[i];
+            int tmp2 = nums[i] * f;
+            int tmp3 = nums[i] * g;
+            f = Math.max(tmp1, Math.max(tmp2, tmp3));
+            g = Math.min(tmp1, Math.min(tmp2, tmp3));
+            ans = Math.max(ans, f > g ? f : g);
+        }
+        return ans;
+    }
+}
+```
+
+
+
 ### [62] 不同路径
 ```Java
 /*
@@ -6229,6 +6279,229 @@ class Solution {
     }
 }
 ```
+
+
+### [198] 打家劫舍
+```Java
+/*
+ * 你是一个专业的小偷，计划偷窃沿街的房屋。
+ * 每间房内都藏有一定的现金，影响你偷窃的唯一制约因素就是相邻的房屋装有相互连通的防盗系统，
+ * 如果两间相邻的房屋在同一晚上被小偷闯入，系统会自动报警。
+ * 给定一个代表每个房屋存放金额的非负整数数组，计算你 不触动警报装置的情况下 ，一夜之内能够偷窃到的最高金额。
+ * 
+ * 示例 1：
+ * 输入：[1,2,3,1]
+ * 输出：4
+ * 解释：偷窃 1 号房屋 (金额 = 1) ，然后偷窃 3 号房屋 (金额 = 3)。
+ * 偷窃到的最高金额 = 1 + 3 = 4 。
+ * 
+ * 示例 2：
+ * 输入：[2,7,9,3,1]
+ * 输出：12
+ * 解释：偷窃 1 号房屋 (金额 = 2), 偷窃 3 号房屋 (金额 = 9)，接着偷窃 5 号房屋 (金额 = 1)。
+ * 偷窃到的最高金额 = 2 + 9 + 1 = 12 。
+ */
+class Solution {
+    public int rob(int[] nums) {
+        int n = nums.length;
+        // dp[i][0]：当前偷到第i个房间，并且不偷第i个房间的金额值的集合
+        // dp[i][1]：当前偷到第i个房间，并且偷第i个房间的金额值的集合
+        // 性质：max
+        // int[][] dp = new int[n][2];
+        // dp[0][0] = 0;
+        // dp[0][1] = nums[0];
+        // 由于dp[i]只与dp[i-1]有关，因此无需开数组
+        int f = 0;
+        int g = nums[0];
+        int ans = Math.max(f, g);
+        for (int i = 1; i < n; i++) {
+            int tmp1 = Math.max(f, g);
+            int tmp2 = f + nums[i];
+            ans = Math.max(tmp1, tmp2);
+            f = tmp1;
+            g = tmp2;
+        }
+        return ans;
+    }
+}
+```
+
+
+### [213] 打家劫舍 II
+```Java
+/*
+ * 你是一个专业的小偷，计划偷窃沿街的房屋，每间房内都藏有一定的现金。
+ * 这个地方所有的房屋都 围成一圈，这意味着第一个房屋和最后一个房屋是紧挨着的。
+ * 同时，相邻的房屋装有相互连通的防盗系统，如果两间相邻的房屋在同一晚上被小偷闯入，系统会自动报警 。
+ * 给定一个代表每个房屋存放金额的非负整数数组，计算你 在不触动警报装置的情况下 ，今晚能够偷窃到的最高金额。
+ * 
+ * 示例 1：
+ * 输入：nums = [2,3,2]
+ * 输出：3
+ * 解释：你不能先偷窃 1 号房屋（金额 = 2），然后偷窃 3 号房屋（金额 = 2）, 因为他们是相邻的。
+ * 
+ * 示例 2：
+ * 输入：nums = [1,2,3,1]
+ * 输出：4
+ * 解释：你可以先偷窃 1 号房屋（金额 = 1），然后偷窃 3 号房屋（金额 = 3）。
+ * 偷窃到的最高金额 = 1 + 3 = 4 。
+ * 
+ * 示例 3：
+ * 输入：nums = [1,2,3]
+ * 输出：3
+ * 
+ * 提示：
+ * 1 <= nums.length <= 100
+ * 0 <= nums[i] <= 1000
+ */
+class Solution {
+    public int rob(int[] nums) {
+        int n = nums.length;
+        if (n == 0) {
+            return 0;
+        }
+        if (n == 1) {
+            return nums[0];
+        }
+        if (n == 2) {
+            return Math.max(nums[0], nums[1]);
+        }
+        // 不选 nums[0]：nums[1]...nums[n-1] 可以选也可以不选
+        // 范围：[1,n-1]
+        int ans1 = robRange(nums, 1, n - 1);
+        // 选 nums[0]：nums[1] 和 nums[n-1] 都不可以选
+        // 范围：[2,n-2]
+        int ans2 = nums[0] + robRange(nums, 2, n - 2);
+        return Math.max(ans1, ans2);
+    }
+
+    // 范围：[L,R]
+    public int robRange(int[] nums, int L, int R) {
+        if (L > R) {
+            return 0;
+        }
+        int f = 0;
+        int g = nums[L];
+        int ans = Math.max(f, g);
+        for (int i = L + 1; i <= R; i++) {
+            int tmp1 = Math.max(f, g);
+            int tmp2 = f + nums[i];
+            ans = Math.max(tmp1, tmp2);
+            f = tmp1;
+            g = tmp2;
+        }
+        return ans;
+    }
+}
+```
+
+
+### [322] 零钱兑换
+```Java
+/*
+ * 给你一个整数数组 coins ，表示不同面额的硬币；以及一个整数 amount ，表示总金额。
+ * 计算并返回可以凑成总金额所需的 最少的硬币个数 。如果没有任何一种硬币组合能组成总金额，返回 -1 。
+ * 你可以认为每种硬币的数量是无限的。
+ * 
+ * 示例 1：
+ * 输入：coins = [1, 2, 5], amount = 11
+ * 输出：3 
+ * 解释：11 = 5 + 5 + 1
+ * 
+ * 示例 2：
+ * 输入：coins = [2], amount = 3
+ * 输出：-1
+ * 
+ * 示例 3：
+ * 输入：coins = [1], amount = 0
+ * 输出：0
+ * 
+ * 提示：
+ * 1 <= coins.length <= 12
+ * 1 <= coins[i] <= 2^31 - 1
+ * 0 <= amount <= 10^4
+ */
+class Solution {
+    // 完全背包问题
+    public int coinChange(int[] coins, int amount) {
+        int n = coins.length;
+        // dp[j]：在所有硬币里面取，总面额为 j 的硬币个数
+        // 性质：min
+        int[] dp = new int[amount + 1];
+        // 凑成 amount 最多要 amount 个硬币（全用值为1），所以 amount+1 就相当于无穷大
+        Arrays.fill(dp, amount + 1);
+        // 凑成金额 0 需要 0 个硬币
+        dp[0] = 0;
+        // 遍历所有硬币（物品）
+        for (int i = 0; i < n; i++) {
+            // 完全背包：内层正序遍历金额
+            for (int j = coins[i]; j <= amount; j++) {
+                // 状态转移：min(不选当前硬币，选当前硬币)
+                dp[j] = Math.min(dp[j], dp[j - coins[i]] + 1);
+            }
+        }
+        // 如果 dp[amount] 依然是初始的无穷大，说明无法凑出该金额
+        return dp[amount] == amount + 1 ? -1 : dp[amount];
+    }
+}
+```
+
+### [518] 零钱兑换 II
+```Java
+/*
+ * 给你一个整数数组 coins 表示不同面额的硬币，另给一个整数 amount 表示总金额。
+ * 请你计算并返回可以凑成总金额的硬币组合数。如果任何硬币组合都无法凑出总金额，返回 0 。
+ * 假设每一种面额的硬币有无限个。 
+ * 题目数据 保证 最终 结果符合 32 位 带符号整数。
+ * 
+ * 示例 1：
+ * 输入：amount = 5, coins = [1, 2, 5]
+ * 输出：4
+ * 解释：有四种方式可以凑成总金额：
+ * 5=5
+ * 5=2+2+1
+ * 5=2+1+1+1
+ * 5=1+1+1+1+1
+ * 
+ * 示例 2：
+ * 输入：amount = 3, coins = [2]
+ * 输出：0
+ * 解释：只用面额 2 的硬币不能凑成总金额 3 。
+ * 
+ * 示例 3：
+ * 输入：amount = 10, coins = [10] 
+ * 输出：1
+ * 
+ * 提示：
+ * 1 <= coins.length <= 300
+ * 1 <= coins[i] <= 5000
+ * coins 中的所有值 互不相同
+ * 0 <= amount <= 5000
+ */
+class Solution {
+    // 完全背包问题
+    public int change(int amount, int[] coins) {
+        int n = coins.length;
+        // dp[j]：在所有硬币里面取，总面额为 j 的硬币个数
+        // 性质：count
+        int[] dp = new int[amount + 1];
+        // 凑成金额 0 需要 0 个硬币，这是一种方案
+        dp[0] = 1;
+        // 遍历所有硬币（物品）
+        for (int i = 0; i < n; i++) {
+            // 完全背包：内层正序遍历金额
+            for (int j = coins[i]; j <= amount; j++) {
+                // 状态转移：不选当前硬币，选当前硬币
+                dp[j] += dp[j - coins[i]];
+            }
+        }
+        return dp[amount];
+    }
+}
+```
+
+
+
 
 ### [139] 单词拆分
 
