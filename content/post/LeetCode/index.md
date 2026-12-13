@@ -5730,6 +5730,95 @@ class TreeNode {
 ## 动态规划
 
 
+### [300] 最长递增子序列
+```Java
+/*
+ * 给你一个整数数组 nums ，找到其中最长严格递增子序列的长度。
+ * 子序列 是由数组派生而来的序列，删除（或不删除）数组中的元素而不改变其余元素的顺序。
+ * 例如，[3,6,2,7] 是数组 [0,3,1,6,2,2,7]的子序列。
+ * 
+ * 示例 1：
+ * 输入：nums = [10,9,2,5,3,7,101,18]
+ * 输出：4
+ * 解释：最长递增子序列是 [2,3,7,101]，因此长度为 4 。
+ * 
+ * 示例 2：
+ * 输入：nums = [0,1,0,3,2,3]
+ * 输出：4
+ * 
+ * 示例 3：
+ * 输入：nums = [7,7,7,7,7,7,7]
+ * 输出：1
+ * 
+ * 提示：
+ * 1 <= nums.length <= 2500
+ * -10^4 <= nums[i] <= 10^4
+ * 
+ * 进阶：你能将算法的时间复杂度降低到 O(n log(n)) 吗?
+ */
+class Solution {
+    // 时间复杂度：O(nlogn)
+    public int lengthOfLIS(int[] nums) {
+        int n = nums.length;
+        // flag 数组存储长度为 i 的递增子序列的最小结尾数字
+        // 最长递增子序列的长度最大是 n
+        int[] flag = new int[n];
+        int size = 0;
+        for (int num : nums) {
+            // 如果 flag 为空，或者 num 比 flag 的最后一个元素大，直接追加
+            if (size == 0 || num > flag[size - 1]) {
+                flag[size++] = num;
+            }
+            // 否则，需要替换
+            else {
+                // 如果 num 小于等于第一个元素，直接替换第一个
+                if (num <= flag[0]) {
+                    flag[0] = num;
+                }
+                // 找最后一个 小于num 的位置
+                else {
+                    int L = 0, R = size - 1;
+                    while (L < R) {
+                        int mid = L + R + 1 >> 1;
+                        if (flag[mid] < num) {
+                            L = mid;
+                        } else {
+                            R = mid - 1;
+                        }
+                    }
+                    // 此时 R+1 就是第一个 大于等于num 的位置
+                    flag[R + 1] = num;
+                }
+            }
+        }
+        return size;
+    }
+}
+
+class SolutionTLE {
+    // 时间复杂度：O(n^2)
+    public int lengthOfLIS(int[] nums) {
+        int n = nums.length;
+        // dp[i]：以nums[i]为终点的严格递增子序列的长度的集合
+        // 性质：max
+        int[] dp = new int[n];
+        Arrays.fill(dp, 1);
+        int ans = 1;
+        for (int i = 1; i < n; i++) {
+            for (int j = 0; j < i; j++) {
+                if (nums[j] < nums[i]) {
+                    dp[i] = Math.max(dp[i], dp[j] + 1);
+                    ans = Math.max(ans, dp[i]);
+                }
+            }
+        }
+        return ans;
+    }
+}
+```
+
+
+
 ### [53] 最大子数组和
 ```Java
 /*
@@ -5986,6 +6075,69 @@ class Solution {
     }
 }
 ```
+
+
+
+### [221] 最大正方形
+```Java
+/*
+ * 在一个由 '0' 和 '1' 组成的二维矩阵内，找到只包含 '1' 的最大正方形，并返回其面积。
+ * 
+ * 示例 1：
+ * 输入：matrix =
+ * [["1","0","1","0","0"],["1","0","1","1","1"],["1","1","1","1","1"],["1","0","0","1","0"]]
+ * 输出：4
+ * 
+ * 示例 2：
+ * 输入：matrix = [["0","1"],["1","0"]]
+ * 输出：1
+ * 
+ * 示例 3：
+ * 输入：matrix = [["0"]]
+ * 输出：0
+ * 
+ * 提示：
+ * m == matrix.length
+ * n == matrix[i].length
+ * matrix[i][j] 为 '0' 或 '1'
+ */
+class Solution {
+    // dp[i][j]：以(i,j)为右下角的最大正方形的边长
+    // dp[i-1][j] >= dp[i][j]-1 && dp[i][j-1] >= dp[i][j]-1 && dp[i-1][j-1] >=
+    // dp[i][j]-1
+    // ==> dp[i][j] <= min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])+1
+    // 反证法 ==> dp[i][j] >= min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])+1
+    // 最终有：dp[i][j] = min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])+1
+    public int maximalSquare(char[][] matrix) {
+        int n = matrix.length;
+        int m = matrix[0].length;
+        int[][] dp = new int[n][m];
+        int ans = 0;
+        for (int i = 0; i < n; i++) {
+            dp[i][0] = (matrix[i][0] == '1') ? 1 : 0;
+            ans = Math.max(ans, dp[i][0]);
+        }
+        for (int j = 0; j < m; j++) {
+            dp[0][j] = (matrix[0][j] == '1') ? 1 : 0;
+            ans = Math.max(ans, dp[0][j]);
+        }
+        for (int i = 1; i < n; i++) {
+            for (int j = 1; j < m; j++) {
+                if (matrix[i][j] == '1') {
+                    dp[i][j] = Math.min(Math.min(dp[i - 1][j], dp[i][j - 1]), dp[i - 1][j - 1]) + 1;
+                    ans = Math.max(ans, dp[i][j]);
+                }
+            }
+        }
+        // 返回面积
+        return ans * ans;
+    }
+}
+```
+
+
+
+
 
 ### [72] 编辑距离
 ```Java
