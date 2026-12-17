@@ -5817,6 +5817,60 @@ class SolutionTLE {
 }
 ```
 
+### [1143] 最长公共子序列
+
+![](20261217001.png)
+
+```Java
+/*
+ * 给定两个字符串 text1 和 text2，返回这两个字符串的最长 公共子序列 的长度。如果不存在 公共子序列 ，返回 0 。
+ * 一个字符串的子序列是指这样一个新的字符串：
+ * 它是由原字符串在不改变字符的相对顺序的情况下删除某些字符（也可以不删除任何字符）后组成的新字符串。
+ * 例如，"ace" 是 "abcde" 的子序列，但 "aec" 不是 "abcde" 的子序列。
+ * 两个字符串的 公共子序列 是这两个字符串所共同拥有的子序列。
+ * 
+ * 示例 1：
+ * 输入：text1 = "abcde", text2 = "ace" 
+ * 输出：3  
+ * 解释：最长公共子序列是 "ace" ，它的长度为 3 。
+ * 
+ * 示例 2：
+ * 输入：text1 = "abc", text2 = "abc"
+ * 输出：3
+ * 解释：最长公共子序列是 "abc" ，它的长度为 3 。
+ * 
+ * 示例 3：
+ * 输入：text1 = "abc", text2 = "def"
+ * 输出：0
+ * 解释：两个字符串没有公共子序列，返回 0 。
+ * 
+ * 提示：
+ * text1 和 text2 仅由小写英文字符组成。
+ */
+class Solution {
+    public int longestCommonSubsequence(String s1, String s2) {
+        int n1 = s1.length(), n2 = s2.length();
+        // dp[i][j]：s1的前i个 和 s2的前j个的最长公共子序列的长度
+        // 性质：max
+        int[][] dp = new int[n1 + 1][n2 + 1];
+        for (int i = 1; i <= n1; i++) {
+            for (int j = 1; j <= n2; j++) {
+                if (s1.charAt(i - 1) == s2.charAt(j - 1)) {
+                    dp[i][j] = Math.max(dp[i - 1][j - 1] + 1, Math.max(dp[i - 1][j], dp[i][j - 1]));
+                } else {
+                    dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+                }
+            }
+        }
+        return dp[n1][n2];
+    }
+}
+```
+
+
+
+
+
 
 
 ### [53] 最大子数组和
@@ -5922,6 +5976,114 @@ class Solution {
     }
 }
 ```
+
+
+### [718] 最长重复子数组
+```Java
+/*
+ * 给两个整数数组 nums1 和 nums2 ，返回 两个数组中 公共的 、长度最长的子数组的长度 。
+ * 
+ * 示例 1：
+ * 输入：nums1 = [1,2,3,2,1], nums2 = [3,2,1,4,7]
+ * 输出：3
+ * 解释：长度最长的公共子数组是 [3,2,1] 。
+ * 
+ * 示例 2：
+ * 输入：nums1 = [0,0,0,0,0], nums2 = [0,0,0,0,0]
+ * 输出：5
+ * 
+ * 提示：
+ * 1 <= nums1.length, nums2.length <= 1000
+ * 0 <= nums1[i], nums2[i] <= 100
+ */
+
+// O(n^2)
+class Solution {
+    public int findLength(int[] nums1, int[] nums2) {
+        int n1 = nums1.length, n2 = nums2.length;
+        // dp[i][j]：以A的第i个结尾 和 B的第j个结尾的公共子数组的长度
+        // 性质：max
+        int[][] dp = new int[n1 + 1][n2 + 1];
+        int ans = 0;
+        for (int i = 1; i <= n1; i++) {
+            for (int j = 1; j <= n2; j++) {
+                if (nums1[i - 1] == nums2[j - 1]) {
+                    dp[i][j] = dp[i - 1][j - 1] + 1;
+                } else {
+                    dp[i][j] = 0;
+                }
+                ans = Math.max(ans, dp[i][j]);
+            }
+        }
+        return ans;
+    }
+}
+
+// O(nlogn)
+class Solution {
+    // 分别存储数组 A 和 B 的前缀哈希值
+    long[] ha;
+    long[] hb;
+    // 存储进制基数 P 的 i 次方，用于哈希值拼接与相减
+    long[] p;
+    int P = 131;
+
+    // 计算数组 h（前缀哈希）中区间 [l, r] 的哈希值
+    public long get(int r, int l, long[] h) {
+        return h[r] - h[l - 1] * p[r - l + 1];
+    }
+
+    // 检查是否存在长度为 mid 的公共连续子数组
+    public boolean check(int mid) {
+        Set<Long> set = new HashSet<>();
+        // 枚举数组 A 中所有长度为 mid 的子数组，将其哈希值存入 Set
+        for (int i = mid; i < ha.length; i++) {
+            set.add(get(i, i - mid + 1, ha));
+        }
+        // 枚举数组 B 中所有长度为 mid 的子数组
+        for (int i = mid; i < hb.length; i++) {
+            // 如果其哈希值在 Set 中出现过，说明存在长度为 mid 的公共子数组
+            if (set.contains(get(i, i - mid + 1, hb))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public int findLength(int[] A, int[] B) {
+        int n = A.length;
+        int m = B.length;
+        ha = new long[n + 1];
+        hb = new long[m + 1];
+        for (int i = 1; i <= n; i++) {
+            ha[i] = ha[i - 1] * P + A[i - 1];
+        }
+        for (int i = 1; i <= m; i++) {
+            hb[i] = hb[i - 1] * P + B[i - 1];
+        }
+        p = new long[n + 1];
+        p[0] = 1;
+        for (int i = 1; i <= n; i++) {
+            p[i] = p[i - 1] * P;
+        }
+        // 二分查找最大公共子数组长度
+        // 单调性：如果存在长度为 mid 的公共子数组，那么一定存在长度小于 mid 的公共子数组
+        int L = 0, R = n;
+        while (L < R) {
+            int mid = (L + R + 1) / 2;
+            if (check(mid)) {
+                L = mid;
+            } else {
+                R = mid - 1;
+            }
+        }
+        return L;
+    }
+}
+```
+
+
+
 
 
 
