@@ -3872,6 +3872,82 @@ class ListNode {
 
 ## 栈
 
+
+### [155] 最小栈
+```Java
+/*
+ * 设计一个支持 push ，pop ，top 操作，并能在常数时间内检索到最小元素的栈。
+ * 
+ * 实现 MinStack 类:
+ * MinStack() 初始化堆栈对象。
+ * void push(int value) 将元素 value 推入堆栈。
+ * void pop() 删除堆栈顶部的元素。
+ * int top() 获取堆栈顶部的元素。
+ * int getMin() 获取堆栈中的最小元素。
+ * 
+ * 示例 1:
+ * 输入：
+ * ["MinStack","push","push","push","getMin","pop","top","getMin"]
+ * [[],[-2],[0],[-3],[],[],[],[]]
+ * 输出：
+ * [null,null,null,null,-3,null,0,-2]
+ * 
+ * 解释：
+ * MinStack minStack = new MinStack();
+ * minStack.push(-2);
+ * minStack.push(0);
+ * minStack.push(-3);
+ * minStack.getMin();   --> 返回 -3.
+ * minStack.pop();
+ * minStack.top();      --> 返回 0.
+ * minStack.getMin();   --> 返回 -2.
+ * 
+ * 提示：
+ * -2^31 <= val <= 2^31 - 1
+ * pop、top 和 getMin 操作总是在 非空栈 上调用
+ * push, pop, top, and getMin最多被调用 3 * 10^4 次
+ */
+class MinStack {
+    // minStk 等价于遍历 stk 所有元素，把升序的数字都删除掉，留下一个从栈底到栈顶降序的栈
+    private Stack<Integer> stk;
+    private Stack<Integer> minStk;
+
+    public MinStack() {
+        stk = new Stack<>();
+        minStk = new Stack<>();
+    }
+
+    public void push(int value) {
+        if (stk.empty()) {
+            stk.push(value);
+            minStk.push(value);
+        } else {
+            stk.push(value);
+            int num = minStk.peek();
+            if (value <= num) {
+                minStk.push(value);
+            }
+        }
+    }
+
+    public void pop() {
+        int num = stk.pop();
+        if (num == minStk.peek()) {
+            minStk.pop();
+        }
+    }
+
+    public int top() {
+        return stk.peek();
+    }
+
+    public int getMin() {
+        return minStk.peek();
+    }
+}
+```
+
+
 ### [20] 有效的括号
 ```Java
 /*
