@@ -62,6 +62,7 @@ class Solution extends SolBase {
 ## 排序
 
 ### [88] 合并两个有序数组
+![合并两个有序数组](20261228001.png)
 ```Java
 /*
  * 给你两个按 非递减顺序 排列的整数数组 nums1 和 nums2，另有两个整数 m 和 n ，分别表示 nums1 和 nums2 中的元素数目。
@@ -99,31 +100,33 @@ class Solution extends SolBase {
  */
 class Solution {
     public void merge(int[] nums1, int m, int[] nums2, int n) {
-        // 从后向前遍历 : 防止数字被覆盖
-        int i = m - 1, j = n - 1, k = m + n - 1;
+        // 考虑到从前往后遍历会覆盖后续元素
+        // 因此要从后往前遍历
+        int k = m + n - 1;
+        int i = m - 1;
+        int j = n - 1;
         while (i >= 0 && j >= 0) {
             if (nums1[i] >= nums2[j]) {
                 nums1[k] = nums1[i];
+                k--;
                 i--;
-            }
-            else {
+            } else {
                 nums1[k] = nums2[j];
+                k--;
                 j--;
             }
-            k--;
         }
-        // 处理剩余数组
+        // 处理剩下的某个数组
         while (i >= 0) {
             nums1[k] = nums1[i];
-            i--;
             k--;
+            i--;
         }
         while (j >= 0) {
             nums1[k] = nums2[j];
-            j--;
             k--;
+            j--;
         }
-        return;
     }
 }
 ```
@@ -132,6 +135,22 @@ class Solution {
 
 ### [179] 最大数
 ```Java
+Arrays.sort() 默认是升序
+
+Java 用 compareTo() 比较字符串
+
+Arrays.sort 支持比较器的重载是: 
+    Arrays.sort(T[] a, Comparator<? super T> c)
+    这里的 T 必须是引用类型，例如 Integer[]，不能是 int[]
+
+比较器返回值规则 compare(a, b)
+    返回正数: b 排在 a 前
+    返回负数: a 排在 b 前
+    返回 0: 两者相等
+
+String → int 用 Integer.parseInt()
+int → String 用 String.valueOf()
+
 /*
  * 给定一组非负整数 nums，重新排列每个数的顺序（每个数不可拆分）使之组成一个最大的整数。
  * 注意：输出结果可能非常大，所以你需要返回一个字符串而不是整数。
@@ -150,49 +169,43 @@ class Solution {
  */
 class Solution {
     public String largestNumber(int[] nums) {
-        int n = nums.length;
-        String[] strArr = new String[n];
-        for (int i = 0; i < n; i++) {
-            strArr[i] = String.valueOf(nums[i]);
+        StringBuilder ans = new StringBuilder();
+        String[] str = new String[nums.length];
+        for (int i = 0; i < nums.length; i++) {
+            str[i] = String.valueOf(nums[i]);
         }
-        Arrays.sort(strArr,
-                new Comparator<String>() {
-                    public int compare(String a, String b) {
-                        /*
-                         * > 0 b 应该排在 a 前面，交换
-                         * < 0 a 应该排在 b 前面，不交换
-                         * = 0 两者相等，顺序不变
-                         */
-                        return (b + a).compareTo(a + b);
-                    }
-                });
-        if ("0".equals(strArr[0])) {
+        Arrays.sort(str, new Comparator<String>() {
+            @Override
+            public int compare(String a, String b) {
+                if ((a + b).compareTo(b + a) > 0) {
+                    return -1;
+                } else if ((a + b).compareTo(b + a) < 0) {
+                    return 1;
+                } else {
+                    return 0;
+                }
+            }
+        });
+        // 如果有前导0，那么肯定答案是0
+        if ("0".equals(str[0])) {
             return "0";
         }
-        StringBuffer ans = new StringBuffer();
-        for (int i = 0; i < n; i++) {
-            ans.append(strArr[i]);
+        for (int i = 0; i < nums.length; i++) {
+            ans.append(str[i]);
         }
         return ans.toString();
+        // 如果不在前面进行特判，也可以最后用函数去除前导0
+        // return removeZeros(ans.toString());
     }
-}
 
-// 降序
-public int compare1(String a, String b) {
-    if ((b + a).compareTo(a + b) > 0)
-        return 1;
-    if ((a + b).compareTo(b + a) > 0)
-        return -1;
-    return 0;
-}
-
-// 升序
-public int compare2(String a, String b) {
-    if ((b + a).compareTo(a + b) > 0)
-        return -1;
-    if ((a + b).compareTo(b + a) > 0)
-        return 1;
-    return 0;
+    // 去除字符串前导零
+    public String removeZeros(String s) {
+        int i = 0;
+        while (i < s.length() - 1 && s.charAt(i) == '0') {
+            i++;
+        }
+        return s.substring(i);
+    }
 }
 ```
 
