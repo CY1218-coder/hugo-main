@@ -12,3 +12,67 @@
     color: #58a6ff;
     margin-bottom: 1.5rem;
 }
+
+/* 首页文章卡片点赞按钮 */
+.article-like {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 var(--card-padding) var(--card-padding);
+    margin-top: calc(-1 * var(--card-padding) - 1.5rem);
+}
+
+.like-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 1.2rem;
+    border: 1px solid var(--card-separator-color);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--card-text-color-tertiary);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+
+    &:hover:not(:disabled) {
+        color: #ff6b81;
+        border-color: #ff6b81;
+    }
+
+    &:active:not(:disabled) {
+        transform: scale(0.95);
+    }
+
+    .like-icon {
+        width: 1.6rem;
+        height: 1.6rem;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linejoin: round;
+        transition: fill 0.2s ease;
+    }
+
+    &.liked {
+        color: #ff6b81;
+        border-color: rgba(255, 107, 129, 0.6);
+        background: rgba(255, 107, 129, 0.12);
+        cursor: default;
+        opacity: 1;
+
+        .like-icon {
+            fill: currentColor;
+        }
+    }
+
+    &.like-error {
+        animation: like-shake 0.3s;
+    }
+}
+
+@keyframes like-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-3px); }
+    75% { transform: translateX(3px); }
+}
