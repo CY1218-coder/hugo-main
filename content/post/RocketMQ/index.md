@@ -73,14 +73,14 @@ RocketMQ：<br>
 kafka：<br>
 　　scala 语言实现，十万级数据吞吐量，处理速度 ms 级，分布式架构，功能较少，应用于大数据较多<br>
 
-| 维度 | RabbitMQ | RocketMQ | Kafka |
-|:---:|:---|:---|:---|
-| 核心模型 | Exchange 把消息路由到 Queue | Topic 下划分消息队列，支持多种业务消息 | Topic 下划分 Partition，按日志追加存储 |
-| 比较擅长 | 灵活路由、任务分发 | 订单、支付等业务事件，事务消息、延迟消息 | 日志采集、行为数据、流式处理 |
-| 顺序性 | 队列有入队顺序，处理顺序还要控制消费者并发和重投 | 按队列或消息组保证局部顺序，取决于版本和消费方式 | 分区内有序，跨分区不保证 |
-| 重试方式 | 通过 nack、重投、死信等机制组合设计 | 提供消费重试和死信机制 | 通常由应用或消费框架设计重试流程 |
-| 消息回溯 | 普通队列确认后消息会被删除；Streams 是另一种模型 | 保留期内可以重置消费进度 | 保留期内可以按 offset 重新消费 |
-| 选型重点 | 路由规则、队列类型、可靠投递 | 业务特性、客户端版本、部署模式 | 分区规划、吞吐、保留时间、流处理生态 |
+|   维度   | RabbitMQ                                         | RocketMQ                                         | Kafka                                  |
+| :------: | :----------------------------------------------- | :----------------------------------------------- | :------------------------------------- |
+| 核心模型 | Exchange 把消息路由到 Queue                      | Topic 下划分消息队列，支持多种业务消息           | Topic 下划分 Partition，按日志追加存储 |
+| 比较擅长 | 灵活路由、任务分发                               | 订单、支付等业务事件，事务消息、延迟消息         | 日志采集、行为数据、流式处理           |
+|  顺序性  | 队列有入队顺序，处理顺序还要控制消费者并发和重投 | 按队列或消息组保证局部顺序，取决于版本和消费方式 | 分区内有序，跨分区不保证               |
+| 重试方式 | 通过 nack、重投、死信等机制组合设计              | 提供消费重试和死信机制                           | 通常由应用或消费框架设计重试流程       |
+| 消息回溯 | 普通队列确认后消息会被删除；Streams 是另一种模型 | 保留期内可以重置消费进度                         | 保留期内可以按 offset 重新消费         |
+| 选型重点 | 路由规则、队列类型、可靠投递                     | 业务特性、客户端版本、部署模式                   | 分区规划、吞吐、保留时间、流处理生态   |
 
 
 ---
@@ -88,6 +88,117 @@ kafka：<br>
 ## RocketMQ
 
 ### 工作原理
+
+　　有一个生产者集群，进行发消息；中间部分叫做经纪人Broker（部署着 RocketMQ 的机器叫做 Broker），那么，Broker 它是高可用的，RocketMQ 是高可用的，所以说一定是部署成集群。<br>
+　　消息的一个生产者发消息到 RocketMQ 当中，然后 RocketMQ 还能返回一个接收结果，这样，就把消息发到了 RocketMQ 当中，然后，该有一个消费者来消费（接收）这个消息，消费者会来拉取消息。<br>
+
+消息到达了一个Rocket MQ上了之后，消费者怎么就知道这个消息对列当中就有了消息的呢？<br>
+　　有两种模式：<br>
+　　1、拉取模式：消费者这里起一个线程之类的，每隔一秒钟问一下MQ里有没有消息，有的话赶紧给我吧。拉取模式很不好，很占用消费者的资源。<br>
+　　2、推送模式：消费者和 RocketMQ 建立一个长连接，一旦 RocketMQ 这个队列里有了消息，并且有个某一个消费者监听着某一个队列，那么 RocketMQ 会把这个消息，去推送给消息的消费者。推送模式最常用。<br>
+
+　　生产者这里不是部署一台，部署的是集群，RocketMQ 当然也不是部署一个，部署的是集群，包括消费者这里也是部署多个。<br>
+
+RocketMQ 集群之间怎么互相知道整体有几台机器？<br>
+　　因此有一个额外的东西叫做命名服务器集群（NameServer Cluster），它就是专门来存储一些元数据信息，存储 Broker IPs（MQ 机器的IP），只存储一些关键信息，具体的消息存在 Broker 上。<br>
+
+![](20261228006.png)
+
+　　生产者想往 Broker 里发消息，但不知道往哪个 Broker 里发，所以生产者首先给的命名服务器集群先发一个消息，说我想要发消息了，你告我 Broker 的一些信息吧，我应该往哪发呀。<br>
+　　接着命名服务器，会选一个恰当的、适当的某一台 Broker 的地址给到生产者，然后生产者才往这个 Broker IP 发数据。<br>
+　　那么消费者应该监听哪一个 IP 呢，同理，消费者一启动首先问命名服务器集群，命名服务器你告我一下 Broker 的这个地址吧，我监听那个队列的 Broker 到底在哪呀。<br>
+　　接着命名服务器就会把这个地址给到消费者，此时消费者才真正去和某一台具体的 Broker 建立长连接。<br>
+
+　　命名服务器能够管到生产者集群、消费者集群以及 Broker ，这些角色一启动就会把自己注册到命名服务器上边。注册之后，比如生产者集群的某一个机器挂了，或者消费者集群的某一个机器挂了，或者服务器集群的某一台机器挂了，那么命名服务器，怎么知道它挂了没有呢？因此要发送心跳，无论是生产者、消费者还是 Broker 一旦启动并且把自己注册到命名服务器上了，之后通过一个心跳（每隔 30s 或 1min 发一个请求告诉命名服务器，我还活着呢，我是一个生产者 / 消费者 / Broker），来维持住整体的一个IP。<br>
+　　当某一个机器挂了，比如生产者某台机器挂了，一旦挂掉就发不了心跳了，命名服务器就会把这一台生产者的 IP 踢掉，后续运维人员检测到这个生产者挂了，会赶紧提起来，提起来之后，继续注册到命名服务器上。<br>
+
+![](20261228007.png)
+
+　　生产者往 RocketMQ 中发消息的时候，这个消息是一个实体类，因为 Java 是面向对象，所以肯定发的是一个对象就叫 message。<br>
+　　在一个大型的系统当中肯定有各种各类型的消息，比如下单消息、物流消息、减库存消息，都不一样。因此可以把每个消息，分门别类，给它起一个主题叫做 topic，比如起一个主题叫做 order，显然是订单消息，这样就区分开了不同类型的消息。<br>
+　　如果同一个主题下，还想要继续细分，那还可以给它再细分一个二级的标题叫做 tag，同样是 order 主题的消息，有个 tag 就可以把普通用户下单和VIP用户下单给区分开。<br>
+　　也就是说 RocketMQ 的消息当中有一个分类，一级分类叫做主题 topic，topic主题下还有二级分类，那就是标题 tag。<br>
+
+　　比如生产者想发一个消息，那这个消息到底是往 Broker1 上发呢，还是往 Broker2 上发呢，这时候命名服务器就起作用了。<br>
+　　某一个 topic 的消息可以存放在多台机器上，假设 topic A 的消息分成两部分，一部分在 Broker1 上，一部分在 Broker2 上，这是由命名服务器规定的，命名服务器指定好 Broker1 存 topic A 和 topic B的消息，Broker2 存 topic A 的另一部分消息和 topic C的消息。<br>
+　　此时生产者想发一个 topic A 的消息，先向命名服务器寻求 Broker IP，命名服务器一看，现在 topic A 在 Broker1 和 Broker2 上都存着，并且 Broker1 的 topic A 比较空闲，因此让生产者往 Broker1 上边发，命名服务器就把 Broker1 的地址给到了生产者，生产者就会直接连到 Broker1 上，把消息存到 topicA 下面。<br>
+
+　　总结：RocketMQ 为两部分，分别是 命名服务器集群 和 消息服务器集群。<br>
+
+### 简单生产者和消费者的编写
+
+简单生产者
+```Java
+public class Producer {
+    public static void main(String[] args) throws Exception {
+        // 1. 谁来发？
+        // 创建生产者，指定生产者组 group1
+        DefaultMQProducer producer = new DefaultMQProducer("group1");
+
+        // 2. 发给谁？
+        // 指定 NameServer 地址
+        producer.setNamesrvAddr("localhost:9876");
+        // 启动生产者
+        producer.start();
+
+        // 3. 怎么发？
+        // 4. 发什么？
+        String msg = "hello world";
+        Message message = new Message("topic1", "tag1", msg.getBytes());
+        SendResult sendResult = producer.send(message);
+
+        // 5. 发的结果是什么？
+        System.out.println(sendResult);
+
+        // 6. 关闭生产者，释放资源
+        producer.shutdown();
+    }
+}
+```
+
+简单消费者
+```Java
+public class Consumer {
+    public static void main(String[] args) throws Exception {
+        // 1. 谁来收？
+        // 创建消费者（推送模式），指定消费者组
+        DefaultMQPushConsumer consumer = new DefaultMQPushConsumer("group1");
+
+        // 2. 从哪里收消息？
+        // 指定 NameServer 地址
+        consumer.setNamesrvAddr("localhost:9876");
+
+        // 3. 监听哪个消息队列？
+        // 订阅 topic1，* 表示订阅该 Topic 下所有 Tag
+        consumer.subscribe("topic1", "*");
+
+        // 4. 处理业务流程，注册消息监听器
+        consumer.registerMessageListener(new MessageListenerConcurrently() {
+            @Override
+            public ConsumeConcurrentlyStatus consumeMessage(List<MessageExt> msgs, ConsumeConcurrentlyContext context) {
+
+                // 遍历本次拉取到的消息
+                for (MessageExt msg : msgs) {
+                    System.out.println(msg);
+                    byte[] body = msg.getBody();
+                    System.out.println(new String(body));
+                }
+
+                // 消费成功，RocketMQ 会提交消费进度
+                return ConsumeConcurrentlyStatus.CONSUME_SUCCESS;
+            }
+        });
+
+        // 启动消费者
+        consumer.start();
+        // 注意：这里不要调用 consumer.shutdown()
+        // 否则消费者启动后立刻关闭，无法持续接收消息
+    }
+}
+```
+
+
+
 
 
 
