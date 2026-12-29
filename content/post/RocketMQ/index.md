@@ -125,7 +125,10 @@ RocketMQ 集群之间怎么互相知道整体有几台机器？<br>
 
 　　总结：RocketMQ 为两部分，分别是 命名服务器集群 和 消息服务器集群。<br>
 
-### 简单生产者和消费者的编写
+
+### 生产者和消费者
+
+#### 简单生产者和消费者的编写
 
 简单生产者
 ```Java
@@ -196,6 +199,165 @@ public class Consumer {
     }
 }
 ```
+
+#### 单生产者多消费者（OneToMany）
+
+![CLUSTERING（负载均衡模式）](20261229001.png)
+
+![BROADCASTING（广播模式）](20261229002.png)
+
+![Consumer1、2、3 都存在的情况？](20261229003.png)
+
+```Java
+// 如何让 同组的 Consumer1、Consumer2 都要都收到全部的 10 条消息呢？
+// 只需要把负载均衡模式改为广播模式。
+
+// 消息的消费模式，默认使用的是 CLUSTERING（负载均衡模式）
+consumer.setMessageModel(MessageModel.CLUSTERING);
+// 设置为 BROADCASTING（广播模式）
+consumer.setMessageModel(MessageModel.BROADCASTING);
+```
+
+#### 多生产者多消费者（ManyToMany）
+
+### 消息类别
+
+#### 同步消息
+
+```Java
+// 发送结束后立马得到并且打印输出
+SendResult sendResult = producer.send(message);
+
+System.out.println(sendResult);
+```  
+
+特征：即时性较强，重要的消息，且必须有回执的消息，例如短信，通知（转账成功）<br>
+
+![同步消息](20261229004.png)
+
+#### 异步消息
+
+```Java
+// 发送结束后先执行业务，之后才得到结果
+producer.send(msg, new SendCallback() {
+    // 表示成功返回结果
+    @Override
+    public void onSuccess(SendResult sendResult) {
+        System.out.println(sendResult);
+    }
+
+    // 表示发送消息失败
+    @Override
+    public void onException(Throwable throwable) {
+        System.out.println(throwable);
+    }
+});
+
+System.out.println("消息发完了，做业务逻辑去了！");
+``` 
+
+特征：即时性较弱，但需要有回执的消息，例如订单中的某些信息<br>
+
+![异步消息](20261229005.png)
+
+#### 单向消息
+
+```Java
+// 单向消息，返回值是 void
+producer.sendOneway(message);
+``` 
+
+特征：不需要有回执的消息，例如日志类消息<br>
+
+![单向消息](20261229006.png)
+
+#### 延时消息
+
+```Java
+// 设置当前消息的延时效果：延迟 30s
+msg.setDelayTimeLevel(4);
+SendResult result = producer.send(msg);
+System.out.println("返回结果：" + result);
+
+// 目前支持的消息时间
+private String messageDelayLevel =
+    "1s 5s 10s 30s 1m 2m 3m 4m 5m 6m 7m 8m 9m 10m 20m 30m 1h 2h";
+``` 
+
+特征：消息发送时并不直接发送到消息服务器，而是根据设定的等待时间到达，起到延时到达的缓冲作用<br>
+
+![延时消息](20261229007.png)
+
+
+#### 批量消息
+
+```Java
+List<Message> msgList = new ArrayList<Message>();
+
+Message msg1 = new Message("topic1", ("hello rocketmq1").getBytes("UTF-8"));
+Message msg2 = new Message("topic1", ("hello rocketmq2").getBytes("UTF-8"));
+Message msg3 = new Message("topic1", ("hello rocketmq3").getBytes("UTF-8"));
+
+msgList.add(msg1);
+msgList.add(msg2);
+msgList.add(msg3);
+
+SendResult result = producer.send(msgList);
+```
+
+特征：一次发送多条消息，节约网络开销<br>
+
+![批量消息](20261229008.png)
+
+注意点：<br>
+　　1、这些批量消息应该有相同的 topic<br>
+　　2、相同的 waitStoreMsgOK<br>
+　　3、不能是延时消息<br>
+　　4、消息内容总长度不超过 4M<br>
+
+消息内容总长度包含如下：<br>
+　　topic（字符串字节数）<br>
+　　body（字节数组长度）<br>
+　　消息追加的属性（key 与 value 对应字符串字节数）<br>
+　　日志（固定 20 字节）<br>
+
+### 消息过滤
+
+#### 按照 tag 过滤
+
+生产者
+```Java
+Message message = new Message("topic1", "tag2", msg.getBytes("UTF-8"));
+```
+
+消费者
+```Java
+// 接收消息的时候，除了制定topic，还可以指定接收的tag，* 代表任意tag
+consumer.subscribe("topic1", "tag1 || tag2");
+```
+
+#### 按照 SQL 过滤
+
+生产者
+```Java
+Message message = new Message("topic2", "vip", msg.getBytes("UTF-8"));
+// 消息追加属性
+message.putUserProperty("name", "Jack");
+message.putUserProperty("age", "22");
+```
+
+消费者
+```Java
+// 使用消息选择器来过滤对应的属性，语法格式为类SQL语法
+consumer.subscribe("topic2", MessageSelector.bySql("age >= 18"));
+```
+
+注意：SQL 过滤需要依赖服务器的功能支持，在 broker.conf 配置文件中添加对应的功能项，并开启对应功能，之后再重启 Broker<br>
+```lua
+enablePropertyFilter = true
+```
+
+
 
 
 
