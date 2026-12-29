@@ -233,39 +233,34 @@ class Solution {
  * -5 * 10^4 <= nums[i] <= 5 * 10^4
  */
 class Solution {
-    // 快排
-    void quickSort(int[] q, int l, int r) {
-        if (l >= r) {
-            return;
-        }
-        int i = l - 1;
-        int j = r + 1;
-        int x = q[l + r >> 1];
-        while (i < j) {
-            do {
-                i++;
-            } while (q[i] < x);
-            do {
-                j--;
-            } while (q[j] > x);
-            if (i < j) {
-                swap(q, i, j);
-            }
-        }
-        quickSort(q, l, j);
-        quickSort(q, j + 1, r);
-    }
-
-    // 交换数组中两个元素
-    void swap(int[] nums, int a, int b) {
-        int t = nums[a];
-        nums[a] = nums[b];
-        nums[b] = t;
-    }
-
     public int[] sortArray(int[] nums) {
         quickSort(nums, 0, nums.length - 1);
         return nums;
+    }
+
+    // 快速排序
+    public void quickSort(int[] nums, int L, int R) {
+        if (L >= R) {
+            return;
+        }
+        int i = L - 1, j = R + 1;
+        int num = nums[L + R >> 1];
+        while (i < j) {
+            do {
+                i++;
+            } while (num > nums[i]);
+            do {
+                j--;
+            } while (num < nums[j]);
+            
+            if (i < j) {
+                int tmp = nums[i];
+                nums[i] = nums[j];
+                nums[j] = tmp;
+            }
+        }
+        quickSort(nums, L, j);
+        quickSort(nums, j + 1, R);
     }
 }
 ```
@@ -290,55 +285,44 @@ class Solution {
  * -10^4 <= nums[i] <= 10^4
  */
 class Solution {
-    // 快速选择（基于快速排序）
     public int findKthLargest(int[] nums, int k) {
-        return quickSort(0, nums.length - 1, nums, k - 1);
+        // 数组中第k个最大的元素
+        // 降序排完后，其下标为 k-1
+        return quickSelect(nums, k - 1);
     }
 
-    // 快速排序思想
-    public int quickSort(int L, int R, int[] nums, int k) {
+    // 快速选择
+    public int quickSelect(int[] nums, int k) {
+        quickSort(nums, 0, nums.length - 1);
+        return nums[k];
+    }
+
+    // 快速排序（降序）
+    public void quickSort(int[] nums, int L, int R) {
         if (L >= R) {
-            return nums[k];
+            return;
         }
-        int i = L - 1;
-        int j = R + 1;
-        int x = nums[L + R >> 1];
+        int i = L - 1, j = R + 1;
+        int num = nums[L + R >> 1];
         while (i < j) {
             do {
                 i++;
-            } while (nums[i] > x);
+            } while (num < nums[i]);
             do {
                 j--;
-            } while (nums[j] < x);
+            } while (num > nums[j]);
             if (i < j) {
-                swap(nums, i, j);
+                int tmp = nums[i];
+                nums[i] = nums[j];
+                nums[j] = tmp;
             }
         }
-        if (k <= j) {
-            return quickSort(L, j, nums, k);
-        } else {
-            return quickSort(j + 1, R, nums, k);
-        }
+        quickSort(nums, L, j);
+        quickSort(nums, j + 1, R);
     }
 
-    // 交换数组中两个元素
-    void swap(int[] nums, int a, int b) {
-        int t = nums[a];
-        nums[a] = nums[b];
-        nums[b] = t;
-    }
 }
 ```
-
-
-
-
-
-
-
-
-
-
 
 
 
